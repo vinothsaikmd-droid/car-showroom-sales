@@ -1,0 +1,365 @@
+
+<div class="showroom-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand-area">
+        <div class="brand-logo">CS</div>
+        <h2>SAI SHOWROOM</h2>
+        <span>MANAGEMENT</span>
+      </div>
+  
+      <nav class="side-menu">
+        <a class="menu-item" routerLink="/dashboard">
+          <span>⌂</span> Dashboard
+        </a>
+        <a class="menu-item active" routerLink="/cars">
+          <span>🚘</span> Car Inventory
+        </a>
+        <a class="menu-item" routerLink="/customers">
+          <span>♙</span> Customers
+        </a>
+        <a class="menu-item" routerLink="/sales">
+          <span>▣</span> Sales
+        </a>
+        <a class="menu-item" routerLink="/reports">
+          <span>▤</span> Reports
+        </a>
+        <a class="menu-item" routerLink="/settings">
+          <span>⚙</span> Settings
+        </a>
+      </nav>
+  
+      <div class="sidebar-footer">
+        <div class="crown">♛</div>
+        <h3>PREMIUM SHOWROOM</h3>
+        <p>Excellence in Every Drive</p>
+      </div>
+    </aside>
+  
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+  
+      <header class="top-header">
+        <div>
+          <p class="top-label">PREMIUM CARS. PREMIUM EXPERIENCE.</p>
+          <h1>SAI SHOWROOM MANAGEMENT</h1>
+          <p class="header-subtitle">Manage your showroom cars, prices and available stock.</p>
+        </div>
+  
+        <button class="add-button" (click)="openAddForm()">
+          <span>＋</span> Add New Car
+        </button>
+      </header>
+  
+      <div class="message success-message" *ngIf="message">
+        {{ message }}
+      </div>
+  
+      <div class="message error-message" *ngIf="errorMessage && !showForm">
+        {{ errorMessage }}
+      </div>
+  
+      <!-- SUMMARY CARDS -->
+      <section class="summary-grid">
+  
+        <div class="summary-card">
+          <div class="summary-icon">🚘</div>
+          <div>
+            <p>TOTAL CAR MODELS</p>
+            <h2>{{ cars.length }}</h2>
+            <span>Models registered</span>
+          </div>
+        </div>
+  
+        <div class="summary-card">
+          <div class="summary-icon">▣</div>
+          <div>
+            <p>TOTAL STOCK</p>
+            <h2>{{ totalStock }}</h2>
+            <span>Total cars available</span>
+          </div>
+        </div>
+  
+        <div class="summary-card">
+          <div class="summary-icon">✓</div>
+          <div>
+            <p>MODELS IN STOCK</p>
+            <h2>{{ availableModels }}</h2>
+            <span>Models available</span>
+          </div>
+        </div>
+  
+        <div class="summary-card">
+          <div class="summary-icon">₹</div>
+          <div>
+            <p>INVENTORY VALUE</p>
+            <h2>{{ totalValue | currency:'INR':'symbol':'1.0-0' }}</h2>
+            <span>Total stock value</span>
+          </div>
+        </div>
+  
+      </section>
+  
+      <!-- VEHICLE SECTION -->
+      <section class="vehicle-section">
+  
+        <div class="section-heading">
+          <div>
+            <h2>SHOWROOM VEHICLES</h2>
+            <p>Cars saved in your showroom database</p>
+          </div>
+  
+          <div class="view-controls">
+            <input
+              type="text"
+              placeholder="Search cars..."
+              [(ngModel)]="searchText"
+              (ngModelChange)="filterCars()">
+  
+            <select
+              [(ngModel)]="selectedFuel"
+              (ngModelChange)="filterCars()">
+              <option value="All">All Fuel Types</option>
+              <option value="Petrol">Petrol</option>
+              <option value="Diesel">Diesel</option>
+              <option value="Electric">Electric</option>
+              <option value="CNG">CNG</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+  
+            <button
+              type="button"
+              class="view-button"
+              [class.selected]="viewMode === 'cards'"
+              (click)="setView('cards')"
+              title="Photo card view">▦</button>
+  
+            <button
+              type="button"
+              class="view-button"
+              [class.selected]="viewMode === 'table'"
+              (click)="setView('table')"
+              title="Table view">☷</button>
+          </div>
+        </div>
+  
+        <div class="loading" *ngIf="loading">
+          Loading showroom vehicles...
+        </div>
+  
+        <!-- PHOTO CARD VIEW -->
+        <div class="vehicle-grid" *ngIf="!loading && viewMode === 'cards'">
+  
+          <article class="vehicle-card" *ngFor="let car of filteredCars">
+  
+            <div class="vehicle-image">
+              <img [src]="getCarImage(car)" [alt]="car.brand + ' ' + car.model">
+              <span class="vehicle-number">#{{ car.id }}</span>
+              <span class="stock-label"
+                [class.no-stock]="car.stock_quantity === 0">
+                {{ car.stock_quantity > 0 ? 'AVAILABLE' : 'OUT OF STOCK' }}
+              </span>
+            </div>
+  
+            <div class="vehicle-details">
+              <h3>{{ car.brand }} {{ car.model }}</h3>
+              <p class="variant">{{ car.variant }} · {{ car.color }}</p>
+  
+              <div class="specification-grid">
+                <div>
+                  <span>FUEL TYPE</span>
+                  <strong>{{ car.fuel_type }}</strong>
+                </div>
+                <div>
+                  <span>TRANSMISSION</span>
+                  <strong>{{ car.transmission }}</strong>
+                </div>
+                <div>
+                  <span>YEAR</span>
+                  <strong>{{ car.manufacturing_year }}</strong>
+                </div>
+                <div>
+                  <span>STOCK</span>
+                  <strong>{{ car.stock_quantity }} Cars</strong>
+                </div>
+              </div>
+  
+              <div class="vehicle-price-row">
+                <div>
+                  <span>SHOWROOM PRICE</span>
+                  <h4>{{ car.price | currency:'INR':'symbol':'1.0-0' }}</h4>
+                </div>
+                <span class="stock-count">
+                  {{ car.stock_quantity }} in stock
+                </span>
+              </div>
+  
+              <div class="vehicle-actions">
+                <button class="edit-button" (click)="editCar(car)">✎ Edit</button>
+                <button class="delete-button" (click)="deleteCar(car)">⌫ Delete</button>
+              </div>
+            </div>
+  
+          </article>
+  
+        </div>
+  
+        <!-- TABLE VIEW -->
+        <div class="table-container"
+          *ngIf="!loading && viewMode === 'table'">
+  
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>CAR DETAILS</th>
+                <th>FUEL</th>
+                <th>TRANSMISSION</th>
+                <th>YEAR</th>
+                <th>PRICE</th>
+                <th>STOCK</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+  
+            <tbody>
+              <tr *ngFor="let car of filteredCars">
+                <td>#{{ car.id }}</td>
+                <td>
+                  <strong>{{ car.brand }} {{ car.model }}</strong>
+                  <small>{{ car.variant }} · {{ car.color }}</small>
+                </td>
+                <td>{{ car.fuel_type }}</td>
+                <td>{{ car.transmission }}</td>
+                <td>{{ car.manufacturing_year }}</td>
+                <td class="table-price">
+                  {{ car.price | currency:'INR':'symbol':'1.0-0' }}
+                </td>
+                <td>{{ car.stock_quantity }}</td>
+                <td>
+                  <div class="table-actions">
+                    <button class="edit-button" (click)="editCar(car)">Edit</button>
+                    <button class="delete-button" (click)="deleteCar(car)">Delete</button>
+                  </div>
+                </td>
+              </tr>
+  
+              <tr *ngIf="filteredCars.length === 0">
+                <td colspan="8" class="empty-row">No vehicles found.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+  
+        <div class="empty-state"
+          *ngIf="!loading && filteredCars.length === 0 && viewMode === 'cards'">
+          No vehicles found. Try another search or add a new car.
+        </div>
+  
+        <div class="results-footer" *ngIf="!loading">
+          Showing {{ filteredCars.length }} of {{ cars.length }} vehicles
+        </div>
+  
+      </section>
+  
+    </main>
+  
+    <!-- ADD / EDIT FORM -->
+    <div class="modal-backdrop" *ngIf="showForm">
+      <div class="car-form-card">
+  
+        <div class="form-header">
+          <div>
+            <p>PREMIUM VEHICLE RECORD</p>
+            <h2>{{ isEditing ? 'Edit Vehicle' : 'Add New Vehicle' }}</h2>
+          </div>
+          <button class="close-button" type="button" (click)="closeForm()">×</button>
+        </div>
+  
+        <form (ngSubmit)="saveCar()">
+  
+          <div class="form-grid">
+  
+            <div class="form-group">
+              <label>Car Brand *</label>
+              <input name="brand" [(ngModel)]="carForm.brand"
+                placeholder="e.g. Hyundai" required>
+            </div>
+  
+            <div class="form-group">
+              <label>Car Model *</label>
+              <input name="model" [(ngModel)]="carForm.model"
+                placeholder="e.g. Creta" required>
+            </div>
+  
+            <div class="form-group">
+              <label>Variant</label>
+              <input name="variant" [(ngModel)]="carForm.variant"
+                placeholder="e.g. SX">
+            </div>
+  
+            <div class="form-group">
+              <label>Fuel Type</label>
+              <select name="fuel_type" [(ngModel)]="carForm.fuel_type">
+                <option>Petrol</option>
+                <option>Diesel</option>
+                <option>Electric</option>
+                <option>CNG</option>
+                <option>Hybrid</option>
+              </select>
+            </div>
+  
+            <div class="form-group">
+              <label>Transmission</label>
+              <select name="transmission" [(ngModel)]="carForm.transmission">
+                <option>Manual</option>
+                <option>Automatic</option>
+              </select>
+            </div>
+  
+            <div class="form-group">
+              <label>Color</label>
+              <input name="color" [(ngModel)]="carForm.color"
+                placeholder="e.g. Pearl White">
+            </div>
+  
+            <div class="form-group">
+              <label>Manufacturing Year</label>
+              <input type="number" name="manufacturing_year"
+                [(ngModel)]="carForm.manufacturing_year" min="1900" required>
+            </div>
+  
+            <div class="form-group">
+              <label>Price (₹) *</label>
+              <input type="number" name="price"
+                [(ngModel)]="carForm.price" min="1" required>
+            </div>
+  
+            <div class="form-group">
+              <label>Stock Quantity *</label>
+              <input type="number" name="stock_quantity"
+                [(ngModel)]="carForm.stock_quantity" min="0" required>
+            </div>
+  
+          </div>
+  
+          <div class="form-error" *ngIf="errorMessage">
+            {{ errorMessage }}
+          </div>
+  
+          <div class="form-actions">
+            <button type="button" class="cancel-button" (click)="closeForm()">
+              Cancel
+            </button>
+            <button type="submit" class="save-button">
+              {{ isEditing ? 'Update Vehicle' : 'Save Vehicle' }}
+            </button>
+          </div>
+  
+        </form>
+      </div>
+    </div>
+  
+  </div>
+  
