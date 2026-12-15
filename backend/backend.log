@@ -1,0 +1,39 @@
+nohup: ignoring input
+Car showroom database tables ready!
+ * Serving Flask app 'app'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+[33mPress CTRL+C to quit[0m
+127.0.0.1 - - [15/Dec/2026 16:24:03] "OPTIONS /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:24:12] "OPTIONS /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:24:15] "OPTIONS /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:24:20] "OPTIONS /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:24:26] "OPTIONS /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:27:50] "[31m[1mPOST /api/login HTTP/1.1[0m" 401 -
+127.0.0.1 - - [15/Dec/2026 16:30:05] "[31m[1mPOST /api/login HTTP/1.1[0m" 401 -
+127.0.0.1 - - [15/Dec/2026 16:31:32] "OPTIONS /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:31:43] "OPTIONS /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:32:28] "[31m[1mPOST /api/login HTTP/1.1[0m" 401 -
+127.0.0.1 - - [15/Dec/2026 16:33:05] "[31m[1mPOST /api/login HTTP/1.1[0m" 401 -
+127.0.0.1 - - [15/Dec/2026 16:34:32] "[31m[1mPOST /api/login HTTP/1.1[0m" 401 -
+127.0.0.1 - - [15/Dec/2026 16:35:03] "[31m[1mPOST /api/login HTTP/1.1[0m" 400 -
+127.0.0.1 - - [15/Dec/2026 16:35:07] "[31m[1mPOST /api/login HTTP/1.1[0m" 400 -
+127.0.0.1 - - [15/Dec/2026 16:35:24] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:36:07] "OPTIONS /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:29] "OPTIONS /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:29] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:29] "OPTIONS /api/verify-token HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:29] "GET /api/verify-token HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:29] "OPTIONS /api/cars HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:29] "GET /api/cars HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:38] "OPTIONS /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:51] "OPTIONS /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:51] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:51] "OPTIONS /api/verify-token HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:51] "GET /api/verify-token HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:51] "OPTIONS /api/cars HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:51] "GET /api/cars HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:53] "GET /api/verify-token HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:53] "OPTIONS /api/customers HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 16:37:53] "GET /api/customers HTTP/1.1" 200 -

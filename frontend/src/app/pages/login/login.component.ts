@@ -48,6 +48,7 @@ export class LoginComponent {
       error: (error) => {
         this.loading = false;
         this.errorMessage =
+        
           error.error?.message || 'Login failed. Please try again.';
       }
     });
