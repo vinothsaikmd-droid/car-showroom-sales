@@ -1,6 +1,5 @@
 
 from dotenv import load_dotenv
-
 load_dotenv()
 
 from flask import Flask, jsonify
@@ -11,8 +10,12 @@ from config import Config
 from extensions import db, jwt
 
 from models.models import Car, Customer, Sale, Payment, User
+
 from routes.car_routes import car_bp
 from routes.auth_routes import auth_bp
+from routes.customer_routes import customer_bp
+from routes.sales_routes import sales_bp
+from routes.dashboard_routes import dashboard_bp
 
 
 def create_app():
@@ -21,7 +24,6 @@ def create_app():
 
     app.config.from_object(Config)
 
-    # JWT configuration
     app.config["JWT_ACCESS_TOKEN_EXPIRES"] = 3600
 
     CORS(
@@ -41,11 +43,14 @@ def create_app():
     # Register APIs
     app.register_blueprint(car_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(customer_bp)
+    app.register_blueprint(sales_bp)
+    app.register_blueprint(dashboard_bp)
 
     @app.route("/")
     def home():
         return jsonify({
-            "message": "CAR SHOWROOM SALES MANAGEMENT API is running successfully"
+            "message": "SAI CARS SHOWROOM SALES MANAGEMENT API is running successfully"
         })
 
     @app.route("/api/test")
@@ -59,8 +64,9 @@ def create_app():
                 "message": "PostgreSQL connected successfully"
             })
 
-        except Exception:
+        except Exception as e:
             db.session.rollback()
+            print("Database error:", str(e))
 
             return jsonify({
                 "status": "error",
@@ -82,4 +88,5 @@ if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=5000,
+        debug=False
     )

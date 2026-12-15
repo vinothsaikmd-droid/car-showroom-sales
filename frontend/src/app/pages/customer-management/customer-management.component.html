@@ -1,0 +1,225 @@
+
+<div class="customer-page">
+
+    <header class="page-header">
+      <div>
+        <div class="eyebrow">SAI CARS SHOWROOM</div>
+        <h1>Customer Management</h1>
+        <p>Manage your showroom customers and their information.</p>
+      </div>
+  
+      <button class="add-btn" (click)="openAddForm()">
+        <span>＋</span> Add New Customer
+      </button>
+    </header>
+  
+    <div class="stats-grid">
+  
+      <div class="stat-card orange">
+        <div class="stat-icon">♙</div>
+        <div>
+          <span>Total Customers</span>
+          <h2>{{ totalCustomers }}</h2>
+        </div>
+      </div>
+  
+      <div class="stat-card green">
+        <div class="stat-icon">✉</div>
+        <div>
+          <span>Email Registered</span>
+          <h2>{{ customersWithEmail }}</h2>
+        </div>
+      </div>
+  
+      <div class="stat-card silver">
+        <div class="stat-icon">⌖</div>
+        <div>
+          <span>Address Available</span>
+          <h2>{{ customersWithAddress }}</h2>
+        </div>
+      </div>
+  
+    </div>
+  
+    <div class="content-card">
+  
+      <div class="toolbar">
+        <div>
+          <h2>Customer Directory</h2>
+          <p>View and manage registered customers.</p>
+        </div>
+  
+        <div class="search-box">
+          <span>⌕</span>
+          <input
+            type="text"
+            placeholder="Search name, phone, email..."
+            [(ngModel)]="searchText"
+            (ngModelChange)="filterCustomers()">
+        </div>
+      </div>
+  
+      <div *ngIf="message" class="success-message">
+        {{ message }}
+      </div>
+  
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+  
+      <div *ngIf="loading" class="loading">
+        Loading customers...
+      </div>
+  
+      <div class="table-container" *ngIf="!loading">
+  
+        <table>
+          <thead>
+            <tr>
+              <th>CUSTOMER</th>
+              <th>PHONE NUMBER</th>
+              <th>EMAIL ADDRESS</th>
+              <th>ADDRESS</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+  
+          <tbody>
+            <tr *ngFor="let customer of filteredCustomers">
+  
+              <td>
+                <div class="customer-info">
+                  <div class="avatar">
+                    {{ customer.name.charAt(0).toUpperCase() }}
+                  </div>
+                  <strong>{{ customer.name }}</strong>
+                </div>
+              </td>
+  
+              <td>{{ customer.phone }}</td>
+  
+              <td>{{ customer.email || 'Not provided' }}</td>
+  
+              <td class="address-cell">
+                {{ customer.address || 'Not provided' }}
+              </td>
+  
+              <td>
+                <div class="action-buttons">
+                  <button
+                    class="edit-btn"
+                    (click)="editCustomer(customer)">
+                    Edit
+                  </button>
+  
+                  <button
+                    class="delete-btn"
+                    (click)="deleteCustomer(customer)">
+                    Delete
+                  </button>
+                </div>
+              </td>
+  
+            </tr>
+  
+            <tr *ngIf="filteredCustomers.length === 0">
+              <td colspan="5" class="empty-state">
+                <div class="empty-icon">♙</div>
+                <h3>No customers found</h3>
+                <p>Try another search or add a new customer.</p>
+              </td>
+            </tr>
+  
+          </tbody>
+        </table>
+  
+      </div>
+  
+      <div class="table-footer">
+        Showing {{ filteredCustomers.length }} of
+        {{ totalCustomers }} customers
+      </div>
+  
+    </div>
+  
+    <!-- ADD / EDIT CUSTOMER FORM -->
+  
+    <div class="modal-overlay" *ngIf="showForm">
+  
+      <div class="customer-modal">
+  
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">CUSTOMER DETAILS</span>
+            <h2>{{ isEditing ? 'Edit Customer' : 'Add New Customer' }}</h2>
+            <p>Enter the customer information below.</p>
+          </div>
+  
+          <button class="close-btn" (click)="closeForm()">×</button>
+        </div>
+  
+        <form #customerNgForm="ngForm" (ngSubmit)="saveCustomer()">
+  
+          <div class="form-group">
+            <label>Customer Name *</label>
+            <input
+              type="text"
+              name="name"
+              [(ngModel)]="customerForm.name"
+              placeholder="Enter customer name"
+              required>
+          </div>
+  
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input
+              type="tel"
+              name="phone"
+              [(ngModel)]="customerForm.phone"
+              placeholder="Enter phone number"
+              required>
+          </div>
+  
+          <div class="form-group">
+            <label>Email Address</label>
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="customerForm.email"
+              placeholder="Enter email address">
+          </div>
+  
+          <div class="form-group">
+            <label>Address</label>
+            <textarea
+              name="address"
+              [(ngModel)]="customerForm.address"
+              rows="3"
+              placeholder="Enter customer address"></textarea>
+          </div>
+  
+          <div *ngIf="errorMessage" class="error-message">
+            {{ errorMessage }}
+          </div>
+  
+          <div class="modal-actions">
+            <button type="button" class="cancel-btn" (click)="closeForm()">
+              Cancel
+            </button>
+  
+            <button
+              type="submit"
+              class="save-btn"
+              [disabled]="customerNgForm.invalid">
+              {{ isEditing ? 'Update Customer' : 'Save Customer' }}
+            </button>
+          </div>
+  
+        </form>
+  
+      </div>
+  
+    </div>
+  
+  </div>
+  

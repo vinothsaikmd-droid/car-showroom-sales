@@ -1,0 +1,310 @@
+
+<div class="sales-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div>
+        <h1>Sales Management</h1>
+        <p>Manage vehicle sales, customers and payments</p>
+      </div>
+  
+      <button class="refresh-btn" (click)="loadSales(); loadCars(); loadCustomers()">
+        ↻ Refresh
+      </button>
+    </div>
+  
+    <!-- SUCCESS MESSAGE -->
+    <div class="alert success-alert" *ngIf="message">
+      {{ message }}
+    </div>
+  
+    <!-- ERROR MESSAGE -->
+    <div class="alert error-alert" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+  
+    <!-- SALES SUMMARY -->
+    <div class="summary-grid">
+  
+      <div class="summary-card">
+        <div class="summary-icon">▣</div>
+        <div>
+          <p>Total Sales</p>
+          <h2>{{ totalSales }}</h2>
+        </div>
+      </div>
+  
+      <div class="summary-card">
+        <div class="summary-icon">₹</div>
+        <div>
+          <p>Total Revenue</p>
+          <h2>₹{{ totalRevenue | number:'1.2-2' }}</h2>
+        </div>
+      </div>
+  
+      <div class="summary-card">
+        <div class="summary-icon">♙</div>
+        <div>
+          <p>Total Customers</p>
+          <h2>{{ customers.length }}</h2>
+        </div>
+      </div>
+  
+      <div class="summary-card">
+        <div class="summary-icon">🚘</div>
+        <div>
+          <p>Available Models</p>
+          <h2>{{ cars.length }}</h2>
+        </div>
+      </div>
+  
+    </div>
+  
+    <!-- CREATE SALE SECTION -->
+    <div class="content-card">
+  
+      <div class="section-header">
+        <div>
+          <h2>Create New Sale</h2>
+          <p>Enter customer and vehicle details</p>
+        </div>
+        <span class="section-badge">NEW INVOICE</span>
+      </div>
+  
+      <form (ngSubmit)="saveSale()" #saleForm="ngForm">
+  
+        <div class="form-grid">
+  
+          <!-- CUSTOMER -->
+          <div class="form-group">
+            <label>Select Customer *</label>
+  
+            <select
+              name="customer"
+              [(ngModel)]="selectedCustomerId"
+              required>
+  
+              <option [ngValue]="null">Choose Customer</option>
+  
+              <option
+                *ngFor="let customer of customers"
+                [ngValue]="customer.id">
+  
+                {{ customer.name }} - {{ customer.phone }}
+  
+              </option>
+  
+            </select>
+          </div>
+  
+          <!-- CAR -->
+          <div class="form-group">
+            <label>Select Vehicle *</label>
+  
+            <select
+              name="car"
+              [(ngModel)]="selectedCarId"
+              (ngModelChange)="selectCar()"
+              required>
+  
+              <option [ngValue]="null">Choose Vehicle</option>
+  
+              <option
+                *ngFor="let car of cars"
+                [ngValue]="car.id"
+                [disabled]="car.stock_quantity <= 0">
+  
+                {{ car.brand }} {{ car.model }}
+                {{ car.variant || '' }}
+                (Stock: {{ car.stock_quantity }})
+  
+              </option>
+  
+            </select>
+          </div>
+  
+          <!-- QUANTITY -->
+          <div class="form-group">
+            <label>Quantity *</label>
+  
+            <input
+              type="number"
+              name="quantity"
+              [(ngModel)]="quantity"
+              min="1"
+              step="1"
+              required>
+          </div>
+  
+          <!-- UNIT PRICE -->
+          <div class="form-group">
+            <label>Vehicle Price (₹)</label>
+  
+            <input
+              type="number"
+              [value]="unitPrice"
+              readonly>
+          </div>
+  
+          <!-- PAYMENT METHOD -->
+          <div class="form-group">
+            <label>Payment Method *</label>
+  
+            <select
+              name="paymentMethod"
+              [(ngModel)]="paymentMethod"
+              required>
+  
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card</option>
+  
+            </select>
+          </div>
+  
+          <!-- TOTAL -->
+          <div class="form-group">
+            <label>Total Amount</label>
+  
+            <input
+              type="text"
+              [value]="'₹' + (totalAmount | number:'1.2-2')"
+              readonly
+              class="total-input">
+          </div>
+  
+        </div>
+  
+        <!-- SELECTED VEHICLE DETAILS -->
+        <div class="vehicle-info" *ngIf="selectedCar">
+  
+          <div>
+            <span>Vehicle</span>
+            <strong>{{ selectedCar.brand }} {{ selectedCar.model }}</strong>
+          </div>
+  
+          <div>
+            <span>Available Stock</span>
+            <strong>{{ selectedCar.stock_quantity }}</strong>
+          </div>
+  
+          <div>
+            <span>Unit Price</span>
+            <strong>₹{{ unitPrice | number:'1.2-2' }}</strong>
+          </div>
+  
+        </div>
+  
+        <!-- FORM BUTTONS -->
+        <div class="form-actions">
+  
+          <button
+            type="button"
+            class="clear-btn"
+            (click)="clearForm()">
+            Clear
+          </button>
+  
+          <button
+            type="submit"
+            class="save-btn"
+            [disabled]="saving || !saleForm.valid">
+  
+            <span *ngIf="!saving">✓ Save Sale</span>
+            <span *ngIf="saving">Saving...</span>
+  
+          </button>
+  
+        </div>
+  
+      </form>
+  
+    </div>
+  
+    <!-- SALES HISTORY -->
+    <div class="content-card history-card">
+  
+      <div class="section-header">
+        <div>
+          <h2>Recent Sales</h2>
+          <p>Vehicle sales transaction history</p>
+        </div>
+        <span class="record-count">{{ sales.length }} Records</span>
+      </div>
+  
+      <div class="table-wrapper">
+  
+        <table>
+  
+          <thead>
+            <tr>
+              <th>Invoice No.</th>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Vehicle</th>
+              <th>Qty</th>
+              <th>Unit Price</th>
+              <th>Total Amount</th>
+              <th>Payment</th>
+            </tr>
+          </thead>
+  
+          <tbody>
+  
+            <tr *ngFor="let sale of sales">
+  
+              <td class="invoice-number">
+                {{ sale.sale_number }}
+              </td>
+  
+              <td>
+                {{ sale.sale_date | date:'dd MMM yyyy' }}
+              </td>
+  
+              <td>
+                <strong>{{ sale.customer_name }}</strong>
+                <small>{{ sale.customer_phone }}</small>
+              </td>
+  
+              <td>{{ sale.car_name }}</td>
+  
+              <td>{{ sale.quantity }}</td>
+  
+              <td>
+                ₹{{ sale.unit_price | number:'1.2-2' }}
+              </td>
+  
+              <td class="amount">
+                ₹{{ sale.total_amount | number:'1.2-2' }}
+              </td>
+  
+              <td>
+                <span class="payment-badge">
+                  {{ sale.payment_method || 'N/A' }}
+                </span>
+              </td>
+  
+            </tr>
+  
+            <tr *ngIf="!loading && sales.length === 0">
+              <td colspan="8" class="empty-state">
+                No sales records found.
+              </td>
+            </tr>
+  
+            <tr *ngIf="loading">
+              <td colspan="8" class="empty-state">
+                Loading sales records...
+              </td>
+            </tr>
+  
+          </tbody>
+  
+        </table>
+  
+      </div>
+  
+    </div>
+  
+  </div>
+  

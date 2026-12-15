@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { RouterModule } from '@angular/router';
 
 interface Car {
   id: number;
@@ -17,31 +18,52 @@ interface Car {
   stock_quantity: number;
 }
 
+interface CarForm {
+  brand: string;
+  model: string;
+  variant: string;
+  fuel_type: string;
+  transmission: string;
+  color: string;
+  manufacturing_year: number;
+  price: number;
+  stock_quantity: number;
+}
+
 @Component({
   selector: 'app-car-inventory',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule
+  ],
   templateUrl: './car-inventory.component.html',
   styleUrl: './car-inventory.component.css'
 })
 export class CarInventoryComponent implements OnInit {
 
-  apiUrl = 'http://127.0.0.1:5000/api/cars';
+  private apiUrl = 'http://127.0.0.1:5000/api/cars';
 
   cars: Car[] = [];
   filteredCars: Car[] = [];
 
-  searchText = '';
-  selectedFuel = 'All';
-  viewMode: 'cards' | 'table' = 'cards';
-
-  showForm = false;
-  isEditing = false;
   loading = false;
+  saving = false;
+
   message = '';
   errorMessage = '';
 
-  carForm: Car = this.emptyCar();
+  showForm = false;
+  isEditing = false;
+  editingCarId: number | null = null;
+
+  searchText = '';
+  selectedFuel = 'All';
+
+  viewMode: 'cards' | 'table' = 'cards';
+
+  carForm: CarForm = this.emptyCarForm();
 
   constructor(private http: HttpClient) {}
 
@@ -49,9 +71,9 @@ export class CarInventoryComponent implements OnInit {
     this.loadCars();
   }
 
-  emptyCar(): Car {
+  // Empty form
+  private emptyCarForm(): CarForm {
     return {
-      id: 0,
       brand: '',
       model: '',
       variant: '',
@@ -60,127 +82,208 @@ export class CarInventoryComponent implements OnInit {
       color: '',
       manufacturing_year: new Date().getFullYear(),
       price: 0,
-      stock_quantity: 1
+      stock_quantity: 0
     };
   }
 
+  // Load cars from Flask and PostgreSQL
   loadCars(): void {
     this.loading = true;
+    this.errorMessage = '';
 
     this.http.get<Car[]>(this.apiUrl).subscribe({
       next: (data) => {
-        this.cars = data;
+        this.cars = data || [];
         this.filterCars();
         this.loading = false;
       },
-      error: () => {
-        this.errorMessage = 'Unable to load cars. Please check Flask server.';
+      error: (error) => {
+        console.error('Car loading error:', error);
+
+        this.errorMessage =
+          error.error?.message ||
+          'Unable to load cars. Please check Flask server and login.';
+
         this.loading = false;
       }
     });
   }
 
+  // Total stock
+  get totalStock(): number {
+    return this.cars.reduce(
+      (total, car) => total + Number(car.stock_quantity || 0),
+      0
+    );
+  }
+
+  // Models currently available
+  get availableModels(): number {
+    return this.cars.filter(
+      car => Number(car.stock_quantity) > 0
+    ).length;
+  }
+
+  // Total inventory value
+  get totalValue(): number {
+    return this.cars.reduce(
+      (total, car) =>
+        total +
+        Number(car.price || 0) *
+        Number(car.stock_quantity || 0),
+      0
+    );
+  }
+
+  // Search and fuel filter
   filterCars(): void {
-    const search = this.searchText.toLowerCase().trim();
+    const search = this.searchText.trim().toLowerCase();
 
     this.filteredCars = this.cars.filter(car => {
+
       const matchesSearch =
-        car.brand.toLowerCase().includes(search) ||
-        car.model.toLowerCase().includes(search) ||
-        (car.variant || '').toLowerCase().includes(search) ||
-        car.fuel_type.toLowerCase().includes(search);
+        !search ||
+        `${car.brand} ${car.model} ${car.variant} ${car.color}`
+          .toLowerCase()
+          .includes(search);
 
       const matchesFuel =
         this.selectedFuel === 'All' ||
-        car.fuel_type.toLowerCase() === this.selectedFuel.toLowerCase();
+        car.fuel_type?.toLowerCase() ===
+        this.selectedFuel.toLowerCase();
 
       return matchesSearch && matchesFuel;
     });
   }
 
-  setView(mode: 'cards' | 'table'): void {
-    this.viewMode = mode;
+  // Change card/table view
+  setView(view: 'cards' | 'table'): void {
+    this.viewMode = view;
   }
 
+  // Car image
   getCarImage(car: Car): string {
-    const brand = car.brand.toLowerCase();
-
-    if (brand.includes('kia')) {
-      return 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1000&q=85';
-    }
-
-    if (brand.includes('hyundai')) {
-      return 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=85';
-    }
-
-    if (brand.includes('bmw')) {
-      return 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1000&q=85';
-    }
-
-    if (brand.includes('mercedes')) {
-      return 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1000&q=85';
-    }
-
-    return 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=85';
+    return 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900';
   }
 
+  // Open add form
   openAddForm(): void {
-    this.carForm = this.emptyCar();
     this.isEditing = false;
-    this.showForm = true;
-    this.message = '';
+    this.editingCarId = null;
+    this.carForm = this.emptyCarForm();
     this.errorMessage = '';
+    this.message = '';
+    this.showForm = true;
   }
 
+  // Open edit form
   editCar(car: Car): void {
-    this.carForm = { ...car };
     this.isEditing = true;
-    this.showForm = true;
+    this.editingCarId = car.id;
+
+    this.carForm = {
+      brand: car.brand,
+      model: car.model,
+      variant: car.variant || '',
+      fuel_type: car.fuel_type || 'Petrol',
+      transmission: car.transmission || 'Manual',
+      color: car.color || '',
+      manufacturing_year: Number(car.manufacturing_year),
+      price: Number(car.price),
+      stock_quantity: Number(car.stock_quantity)
+    };
+
+    this.errorMessage = '';
     this.message = '';
+    this.showForm = true;
+  }
+
+  // Close form
+  closeForm(): void {
+    this.showForm = false;
+    this.isEditing = false;
+    this.editingCarId = null;
     this.errorMessage = '';
   }
 
+  // Add or update car
   saveCar(): void {
-    if (
-      !this.carForm.brand.trim() ||
-      !this.carForm.model.trim() ||
-      this.carForm.price <= 0 ||
-      this.carForm.stock_quantity < 0
-    ) {
-      this.errorMessage = 'Enter brand, model, valid price and stock quantity.';
+
+    this.message = '';
+    this.errorMessage = '';
+
+    if (!this.carForm.brand.trim()) {
+      this.errorMessage = 'Please enter car brand.';
       return;
     }
 
-    this.errorMessage = '';
-    this.message = '';
-
-    if (this.isEditing) {
-      this.http.put(`${this.apiUrl}/${this.carForm.id}`, this.carForm).subscribe({
-        next: () => {
-          this.message = 'Car updated successfully.';
-          this.showForm = false;
-          this.loadCars();
-        },
-        error: (error) => {
-          this.errorMessage = error.error?.message || 'Unable to update car.';
-        }
-      });
-    } else {
-      this.http.post(this.apiUrl, this.carForm).subscribe({
-        next: () => {
-          this.message = 'Car added successfully.';
-          this.showForm = false;
-          this.loadCars();
-        },
-        error: (error) => {
-          this.errorMessage = error.error?.message || 'Unable to add car.';
-        }
-      });
+    if (!this.carForm.model.trim()) {
+      this.errorMessage = 'Please enter car model.';
+      return;
     }
+
+    if (Number(this.carForm.price) <= 0) {
+      this.errorMessage = 'Please enter a valid car price.';
+      return;
+    }
+
+    if (
+      Number(this.carForm.stock_quantity) < 0 ||
+      !Number.isInteger(Number(this.carForm.stock_quantity))
+    ) {
+      this.errorMessage = 'Please enter valid stock quantity.';
+      return;
+    }
+
+    const carData = {
+      ...this.carForm,
+      brand: this.carForm.brand.trim(),
+      model: this.carForm.model.trim(),
+      price: Number(this.carForm.price),
+      stock_quantity: Number(this.carForm.stock_quantity),
+      manufacturing_year: Number(this.carForm.manufacturing_year)
+    };
+
+    this.saving = true;
+
+    const request = this.isEditing && this.editingCarId !== null
+      ? this.http.put(
+          `${this.apiUrl}/${this.editingCarId}`,
+          carData
+        )
+      : this.http.post(
+          this.apiUrl,
+          carData
+        );
+
+    request.subscribe({
+      next: (response: any) => {
+        this.message =
+          response?.message ||
+          (this.isEditing
+            ? 'Car updated successfully.'
+            : 'Car added successfully.');
+
+        this.saving = false;
+        this.closeForm();
+        this.loadCars();
+      },
+      error: (error) => {
+        console.error('Car saving error:', error);
+
+        this.errorMessage =
+          error.error?.message ||
+          'Unable to save car. Please try again.';
+
+        this.saving = false;
+      }
+    });
   }
 
+  // Delete car
   deleteCar(car: Car): void {
-    const confirmed = confirm(
+
+    const confirmed = window.confirm(
       `Are you sure you want to delete ${car.brand} ${car.model}?`
     );
 
@@ -188,38 +291,23 @@ export class CarInventoryComponent implements OnInit {
       return;
     }
 
+    this.message = '';
+    this.errorMessage = '';
+
     this.http.delete(`${this.apiUrl}/${car.id}`).subscribe({
-      next: () => {
-        this.message = 'Car deleted successfully.';
-        this.errorMessage = '';
+      next: (response: any) => {
+        this.message =
+          response?.message || 'Car deleted successfully.';
+
         this.loadCars();
       },
       error: (error) => {
+        console.error('Car delete error:', error);
+
         this.errorMessage =
-          error.error?.message || 'Unable to delete car. It may have sales.';
+          error.error?.message ||
+          'Unable to delete car. Please try again.';
       }
     });
-  }
-
-  closeForm(): void {
-    this.showForm = false;
-    this.errorMessage = '';
-  }
-
-  get totalStock(): number {
-    return this.cars.reduce(
-      (total, car) => total + Number(car.stock_quantity), 0
-    );
-  }
-
-  get availableModels(): number {
-    return this.cars.filter(car => Number(car.stock_quantity) > 0).length;
-  }
-
-  get totalValue(): number {
-    return this.cars.reduce(
-      (total, car) =>
-        total + Number(car.price) * Number(car.stock_quantity), 0
-    );
   }
 }

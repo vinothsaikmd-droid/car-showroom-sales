@@ -1,0 +1,454 @@
+
+/* =====================================
+   SALES MANAGEMENT - LUXURY SHOWROOM
+   Royal Green + Gold Theme
+===================================== */
+
+.sales-page {
+    padding: 28px;
+    background: #f5f6f2;
+    min-height: 100vh;
+    color: #263b30;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  
+  /* PAGE HEADER */
+  
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+    gap: 15px;
+  }
+  
+  .page-header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #294638;
+    margin: 0 0 7px;
+  }
+  
+  .page-header p {
+    color: #7c897f;
+    font-size: 14px;
+    margin: 0;
+  }
+  
+  .refresh-btn {
+    background: #344f40;
+    color: #fff;
+    border: 1px solid #344f40;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  
+  .refresh-btn:hover {
+    background: #c29a45;
+    border-color: #c29a45;
+    color: #fff;
+  }
+  
+  /* ALERT MESSAGES */
+  
+  .alert {
+    padding: 13px 17px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  
+  .success-alert {
+    background: #e5f3e8;
+    color: #236b3a;
+    border: 1px solid #b9dfc2;
+  }
+  
+  .error-alert {
+    background: #fff0ed;
+    color: #b83227;
+    border: 1px solid #f2c4bd;
+  }
+  
+  /* SUMMARY CARDS */
+  
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+  }
+  
+  .summary-card {
+    background: #fff;
+    border: 1px solid #e6e9e3;
+    border-radius: 12px;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 3px 12px rgba(35, 57, 43, 0.05);
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  
+  .summary-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(35, 57, 43, 0.10);
+  }
+  
+  .summary-icon {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    border-radius: 12px;
+    background: #eaf0eb;
+    color: #344f40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    font-weight: 800;
+  }
+  
+  .summary-card p {
+    margin: 0 0 8px;
+    color: #89938b;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  
+  .summary-card h2 {
+    margin: 0;
+    color: #294638;
+    font-size: 23px;
+    font-weight: 800;
+  }
+  
+  /* MAIN CONTENT CARD */
+  
+  .content-card {
+    background: #fff;
+    border: 1px solid #e6e9e3;
+    border-radius: 13px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(35, 57, 43, 0.04);
+  }
+  
+  /* SECTION HEADER */
+  
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    gap: 12px;
+  }
+  
+  .section-header h2 {
+    font-size: 19px;
+    font-weight: 800;
+    color: #294638;
+    margin: 0 0 6px;
+  }
+  
+  .section-header p {
+    font-size: 13px;
+    color: #929b94;
+    margin: 0;
+  }
+  
+  .section-badge {
+    background: #f7f0df;
+    color: #9a762d;
+    border: 1px solid #ead9ad;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+  }
+  
+  .record-count {
+    background: #edf2ee;
+    color: #344f40;
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  
+  /* FORM GRID */
+  
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 21px;
+  }
+  
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  
+  .form-group label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #43564a;
+  }
+  
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    height: 45px;
+    box-sizing: border-box;
+    border: 1px solid #dce3dc;
+    background: #fbfcfa;
+    border-radius: 7px;
+    padding: 0 13px;
+    color: #344f40;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  
+  .form-group input:focus,
+  .form-group select:focus {
+    border-color: #b89548;
+    box-shadow: 0 0 0 3px rgba(184, 149, 72, 0.12);
+    background: #fff;
+  }
+  
+  .form-group input[readonly] {
+    background: #f1f4f0;
+    font-weight: 700;
+  }
+  
+  .form-group .total-input {
+    color: #9a762d;
+    font-weight: 800;
+    font-size: 16px;
+    background: #faf5e9;
+    border-color: #ead9ad;
+  }
+  
+  /* VEHICLE INFORMATION */
+  
+  .vehicle-info {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    background: #f4f7f3;
+    border: 1px solid #e0e8df;
+    border-radius: 9px;
+    padding: 17px;
+    margin-top: 22px;
+  }
+  
+  .vehicle-info div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  
+  .vehicle-info span {
+    color: #879188;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .vehicle-info strong {
+    color: #344f40;
+    font-size: 14px;
+  }
+  
+  /* FORM BUTTONS */
+  
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+  }
+  
+  .clear-btn,
+  .save-btn {
+    min-width: 125px;
+    padding: 12px 20px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s;
+  }
+  
+  .clear-btn {
+    color: #526257;
+    background: #fff;
+    border: 1px solid #cbd5cc;
+  }
+  
+  .clear-btn:hover {
+    background: #edf1ed;
+  }
+  
+  .save-btn {
+    color: #fff;
+    background: #344f40;
+    border: 1px solid #344f40;
+  }
+  
+  .save-btn:hover:not(:disabled) {
+    background: #b18b3e;
+    border-color: #b18b3e;
+  }
+  
+  .save-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  
+  /* SALES TABLE */
+  
+  .history-card {
+    overflow: hidden;
+  }
+  
+  .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+  
+  table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+  }
+  
+  thead {
+    background: #344f40;
+  }
+  
+  thead th {
+    padding: 15px 13px;
+    text-align: left;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  
+  tbody td {
+    padding: 15px 13px;
+    border-bottom: 1px solid #edf0ec;
+    color: #526157;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  
+  tbody tr {
+    transition: background 0.2s;
+  }
+  
+  tbody tr:hover {
+    background: #f8faf7;
+  }
+  
+  .invoice-number {
+    color: #a17c31;
+    font-weight: 800;
+  }
+  
+  tbody td strong {
+    display: block;
+    color: #344f40;
+    font-size: 13px;
+  }
+  
+  tbody td small {
+    display: block;
+    color: #929b94;
+    margin-top: 5px;
+    font-size: 11px;
+  }
+  
+  .amount {
+    color: #294638;
+    font-weight: 800;
+  }
+  
+  .payment-badge {
+    display: inline-block;
+    background: #f7f0df;
+    color: #96742f;
+    border: 1px solid #ead9ad;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 35px 15px;
+    color: #929b94;
+    font-size: 14px;
+  }
+  
+  /* RESPONSIVE DESIGN */
+  
+  @media (max-width: 1100px) {
+    .summary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  
+  @media (max-width: 700px) {
+    .sales-page {
+      padding: 15px;
+    }
+  
+    .page-header {
+      align-items: flex-start;
+    }
+  
+    .page-header h1 {
+      font-size: 22px;
+    }
+  
+    .summary-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  
+    .content-card {
+      padding: 17px;
+    }
+  
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+  
+    .vehicle-info {
+      grid-template-columns: 1fr;
+    }
+  
+    .section-header {
+      align-items: flex-start;
+    }
+  
+    .form-actions {
+      flex-direction: column-reverse;
+    }
+  
+    .clear-btn,
+    .save-btn {
+      width: 100%;
+    }
+  }
+  
