@@ -37,3 +37,5 @@ Car showroom database tables ready!
 127.0.0.1 - - [15/Dec/2026 16:37:53] "GET /api/verify-token HTTP/1.1" 200 -
 127.0.0.1 - - [15/Dec/2026 16:37:53] "OPTIONS /api/customers HTTP/1.1" 200 -
 127.0.0.1 - - [15/Dec/2026 16:37:53] "GET /api/customers HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 17:09:38] "OPTIONS /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 17:09:45] "OPTIONS /api/login HTTP/1.1" 200 -
