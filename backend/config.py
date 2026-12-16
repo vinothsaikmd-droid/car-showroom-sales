@@ -1,3 +1,4 @@
+
 import os
 from sqlalchemy import URL
 
@@ -8,11 +9,13 @@ class Config:
         drivername="postgresql+psycopg",
         username=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD"),
-        host=os.getenv("DB_HOST", "localhost"),
+        host=os.getenv("DB_HOST"),
         port=int(os.getenv("DB_PORT", 5432)),
-        database=os.getenv("DB_NAME")
+        database=os.getenv("DB_NAME"),
+        query={"sslmode": "require"}
     )
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+
