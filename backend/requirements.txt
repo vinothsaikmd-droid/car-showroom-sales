@@ -4,3 +4,4 @@ Flask-Cors
 Flask-JWT-Extended
 python-dotenv
 psycopg[binary]
+gunicorn
