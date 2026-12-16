@@ -3,6 +3,10 @@ from datetime import datetime, timezone
 from extensions import db
 
 
+# =========================
+# EXISTING MODELS
+# =========================
+
 class Car(db.Model):
     __tablename__ = "cars"
 
@@ -16,8 +20,10 @@ class Car(db.Model):
     manufacturing_year = db.Column(db.Integer)
     price = db.Column(db.Numeric(12, 2), nullable=False)
     stock_quantity = db.Column(db.Integer, default=1, nullable=False)
-    created_at = db.Column(db.DateTime(timezone=True),
-                            default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
 
 
 class Customer(db.Model):
@@ -28,8 +34,10 @@ class Customer(db.Model):
     phone = db.Column(db.String(20), unique=True, nullable=False)
     email = db.Column(db.String(120))
     address = db.Column(db.Text)
-    created_at = db.Column(db.DateTime(timezone=True),
-                            default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
 
 
 class Sale(db.Model):
@@ -38,13 +46,16 @@ class Sale(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     sale_number = db.Column(db.String(50), unique=True, nullable=False)
     car_id = db.Column(db.Integer, db.ForeignKey("cars.id"), nullable=False)
-    customer_id = db.Column(db.Integer, db.ForeignKey("customers.id"),
-                            nullable=False)
+    customer_id = db.Column(
+        db.Integer, db.ForeignKey("customers.id"), nullable=False
+    )
     quantity = db.Column(db.Integer, default=1, nullable=False)
     unit_price = db.Column(db.Numeric(12, 2), nullable=False)
     total_amount = db.Column(db.Numeric(12, 2), nullable=False)
-    sale_date = db.Column(db.DateTime(timezone=True),
-                          default=lambda: datetime.now(timezone.utc))
+    sale_date = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
 
     car = db.relationship("Car")
     customer = db.relationship("Customer")
@@ -57,8 +68,10 @@ class Payment(db.Model):
     sale_id = db.Column(db.Integer, db.ForeignKey("sales.id"), nullable=False)
     amount = db.Column(db.Numeric(12, 2), nullable=False)
     payment_method = db.Column(db.String(30), nullable=False)
-    payment_date = db.Column(db.DateTime(timezone=True),
-                             default=lambda: datetime.now(timezone.utc))
+    payment_date = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
 
     sale = db.relationship("Sale")
 
@@ -71,5 +84,158 @@ class User(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(30), default="Admin")
     is_active = db.Column(db.Boolean, default=True)
-    created_at = db.Column(db.DateTime(timezone=True),
-                           default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
+
+
+# =========================
+# NEW SERVICE BOOKING MODEL
+# =========================
+
+class ServiceBooking(db.Model):
+    __tablename__ = "service_bookings"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    customer_id = db.Column(
+        db.Integer, db.ForeignKey("customers.id"), nullable=False
+    )
+
+    car_id = db.Column(
+        db.Integer, db.ForeignKey("cars.id"), nullable=True
+    )
+
+    vehicle_registration = db.Column(db.String(30), nullable=False)
+    vehicle_brand = db.Column(db.String(100), nullable=False)
+    vehicle_model = db.Column(db.String(100), nullable=False)
+
+    service_date = db.Column(db.DateTime(timezone=True), nullable=False)
+    service_type = db.Column(db.String(100), nullable=False)
+    customer_complaint = db.Column(db.Text)
+
+    status = db.Column(db.String(30), default="Booked", nullable=False)
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
+
+    customer = db.relationship("Customer")
+    car = db.relationship("Car")
+
+
+# =========================
+# NEW JOB CARD MODEL
+# =========================
+
+class JobCard(db.Model):
+    __tablename__ = "job_cards"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    job_card_number = db.Column(
+        db.String(50), unique=True, nullable=False
+    )
+
+    booking_id = db.Column(
+        db.Integer,
+        db.ForeignKey("service_bookings.id"),
+        unique=True,
+        nullable=False
+    )
+
+    inspection_notes = db.Column(db.Text)
+    work_performed = db.Column(db.Text)
+    assigned_mechanic = db.Column(db.String(120))
+
+    status = db.Column(
+        db.String(30), default="Pending", nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
+
+    booking = db.relationship("ServiceBooking")
+
+
+# =========================
+# NEW SERVICE ITEMS MODEL
+# =========================
+
+class ServiceItem(db.Model):
+    __tablename__ = "service_items"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    job_card_id = db.Column(
+        db.Integer, db.ForeignKey("job_cards.id"), nullable=False
+    )
+
+    item_type = db.Column(db.String(30), nullable=False)
+    description = db.Column(db.String(200), nullable=False)
+
+    quantity = db.Column(db.Numeric(10, 2), nullable=False, default=1)
+    unit_price = db.Column(db.Numeric(12, 2), nullable=False)
+    line_total = db.Column(db.Numeric(12, 2), nullable=False)
+
+    job_card = db.relationship(
+        "JobCard",
+        backref=db.backref("items", lazy=True)
+    )
+
+
+# =========================
+# NEW SERVICE BILL MODEL
+# =========================
+
+class ServiceBill(db.Model):
+    __tablename__ = "service_bills"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    bill_number = db.Column(
+        db.String(50), unique=True, nullable=False
+    )
+
+    job_card_id = db.Column(
+        db.Integer,
+        db.ForeignKey("job_cards.id"),
+        unique=True,
+        nullable=False
+    )
+
+    subtotal = db.Column(
+        db.Numeric(12, 2), nullable=False, default=0
+    )
+
+    gst_percentage = db.Column(
+        db.Numeric(5, 2), nullable=False, default=0
+    )
+
+    gst_amount = db.Column(
+        db.Numeric(12, 2), nullable=False, default=0
+    )
+
+    total_amount = db.Column(
+        db.Numeric(12, 2), nullable=False, default=0
+    )
+
+    paid_amount = db.Column(
+        db.Numeric(12, 2), nullable=False, default=0
+    )
+
+    payment_method = db.Column(db.String(30))
+    payment_status = db.Column(
+        db.String(30), nullable=False, default="Pending"
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
+
+    job_card = db.relationship("JobCard")

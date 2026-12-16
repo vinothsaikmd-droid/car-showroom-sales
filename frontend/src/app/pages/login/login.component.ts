@@ -41,16 +41,20 @@ export class LoginComponent {
       this.username.trim(),
       this.password
     ).subscribe({
+
       next: () => {
         this.loading = false;
-        this.router.navigate(['/cars']);
+        this.router.navigate(['/home']);
       },
+
       error: (error) => {
         this.loading = false;
+
         this.errorMessage =
-        
-          error.error?.message || 'Login failed. Please try again.';
+          error.error?.message ||
+          'Login failed. Please try again.';
       }
+
     });
   }
 }

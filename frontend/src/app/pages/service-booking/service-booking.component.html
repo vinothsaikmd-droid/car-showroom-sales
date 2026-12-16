@@ -1,0 +1,332 @@
+
+<div class="service-page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <h1>SAI CARS SHOWROOM</h1>
+      <p>Service Management / Service Booking</p>
+    </div>
+
+    <div class="header-right">
+      <span class="header-icon">🔧</span>
+      <span>Service Department</span>
+    </div>
+  </div>
+
+  <!-- PAGE TITLE -->
+  <div class="section-heading">
+    <div>
+      <h2>Service Booking</h2>
+      <p>Manage vehicle service appointments and customer requests.</p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD CARDS -->
+  <div class="stats-grid">
+
+    <div class="stat-card total-card">
+      <div class="stat-icon">📋</div>
+      <div>
+        <p>Total Bookings</p>
+        <h2>{{ totalBookings }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card booked-card">
+      <div class="stat-icon">📅</div>
+      <div>
+        <p>Booked</p>
+        <h2>{{ bookedCount }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card progress-card">
+      <div class="stat-icon">⚙️</div>
+      <div>
+        <p>In Progress</p>
+        <h2>{{ inProgressCount }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card completed-card">
+      <div class="stat-icon">✅</div>
+      <div>
+        <p>Completed</p>
+        <h2>{{ completedCount }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- NEW BOOKING FORM -->
+  <div class="content-card">
+
+    <div class="card-heading">
+      <div>
+        <h2>➕ New Service Booking</h2>
+        <p>Enter customer and vehicle details.</p>
+      </div>
+    </div>
+
+    <form (ngSubmit)="createBooking()" #bookingForm="ngForm">
+
+      <div class="form-grid">
+
+        <!-- CUSTOMER -->
+        <div class="form-group">
+          <label>Customer Name *</label>
+
+          <select
+            name="customer_id"
+            [(ngModel)]="formData.customer_id"
+            required>
+
+            <option [ngValue]="0" disabled>
+              Select Customer
+            </option>
+
+            <option
+              *ngFor="let customer of customers"
+              [ngValue]="customer.id">
+
+              {{ customer.name }}
+              <span *ngIf="customer.phone">
+                - {{ customer.phone }}
+              </span>
+
+            </option>
+
+          </select>
+        </div>
+
+        <!-- VEHICLE REGISTRATION -->
+        <div class="form-group">
+          <label>Vehicle Registration *</label>
+
+          <input
+            type="text"
+            name="vehicle_registration"
+            [(ngModel)]="formData.vehicle_registration"
+            placeholder="TN 01 AB 1234"
+            required>
+        </div>
+
+        <!-- BRAND -->
+        <div class="form-group">
+          <label>Vehicle Brand *</label>
+
+          <input
+            type="text"
+            name="vehicle_brand"
+            [(ngModel)]="formData.vehicle_brand"
+            placeholder="Hyundai / Kia / Maruti"
+            required>
+        </div>
+
+        <!-- MODEL -->
+        <div class="form-group">
+          <label>Vehicle Model *</label>
+
+          <input
+            type="text"
+            name="vehicle_model"
+            [(ngModel)]="formData.vehicle_model"
+            placeholder="Creta / Seltos / Swift"
+            required>
+        </div>
+
+        <!-- SERVICE DATE -->
+        <div class="form-group">
+          <label>Service Date & Time *</label>
+
+          <input
+            type="datetime-local"
+            name="service_date"
+            [(ngModel)]="formData.service_date"
+            required>
+        </div>
+
+        <!-- SERVICE TYPE -->
+        <div class="form-group">
+          <label>Service Type *</label>
+
+          <select
+            name="service_type"
+            [(ngModel)]="formData.service_type"
+            required>
+
+            <option value="General Service">General Service</option>
+            <option value="Oil Change">Oil Change</option>
+            <option value="Engine Repair">Engine Repair</option>
+            <option value="Brake Service">Brake Service</option>
+            <option value="AC Service">AC Service</option>
+            <option value="Electrical Repair">Electrical Repair</option>
+            <option value="Body Work">Body Work</option>
+            <option value="Other">Other</option>
+
+          </select>
+        </div>
+
+        <!-- CUSTOMER COMPLAINT -->
+        <div class="form-group full-width">
+          <label>Customer Complaint / Description</label>
+
+          <textarea
+            name="customer_complaint"
+            [(ngModel)]="formData.customer_complaint"
+            rows="3"
+            placeholder="Describe the vehicle problem or service requirement...">
+          </textarea>
+        </div>
+
+      </div>
+
+      <!-- MESSAGES -->
+      <p class="error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <p class="success" *ngIf="successMessage">
+        {{ successMessage }}
+      </p>
+
+      <!-- BUTTON -->
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="primary-btn"
+          [disabled]="saving || !bookingForm.valid">
+
+          {{ saving ? 'Saving...' : 'Create Service Booking' }}
+
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+  <!-- BOOKING HISTORY -->
+  <div class="content-card">
+
+    <div class="card-heading">
+      <div>
+        <h2>📋 Service Booking History</h2>
+        <p>View appointments and update booking status.</p>
+      </div>
+
+      <button
+        type="button"
+        class="refresh-btn"
+        (click)="loadBookings()">
+
+        ↻ Refresh
+      </button>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading-message" *ngIf="loading">
+      Loading service bookings...
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-container" *ngIf="!loading">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Customer</th>
+            <th>Vehicle</th>
+            <th>Registration</th>
+            <th>Service Type</th>
+            <th>Service Date</th>
+            <th>Status</th>
+            <th>Update Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let b of bookings">
+
+            <td>
+              <strong>#{{ b.id }}</strong>
+            </td>
+
+            <td>
+              <strong>{{ b.customer_name }}</strong>
+              <small>{{ b.customer_phone }}</small>
+            </td>
+
+            <td>
+              {{ b.vehicle_brand }} {{ b.vehicle_model }}
+            </td>
+
+            <td>
+              {{ b.vehicle_registration }}
+            </td>
+
+            <td>
+              {{ b.service_type }}
+            </td>
+
+            <td>
+              {{ b.service_date | date:'dd-MM-yyyy HH:mm' }}
+            </td>
+
+            <td>
+              <span
+                class="status"
+                [ngClass]="{
+                  'status-booked': b.status === 'Booked',
+                  'status-progress': b.status === 'In Progress',
+                  'status-completed': b.status === 'Completed',
+                  'status-cancelled': b.status === 'Cancelled'
+                }">
+
+                {{ b.status }}
+
+              </span>
+            </td>
+
+            <td>
+              <select
+                #status
+                [value]="b.status"
+                (change)="updateStatus(b.id, status.value)"
+                class="status-select">
+
+                <option value="Booked">Booked</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+
+              </select>
+            </td>
+
+          </tr>
+
+          <!-- EMPTY STATE -->
+          <tr *ngIf="bookings.length === 0">
+            <td colspan="8" class="empty-message">
+              No service bookings found.
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="page-footer">
+    SAI CARS SHOWROOM © 2026 | Service Management System
+  </div>
+
+</div>
