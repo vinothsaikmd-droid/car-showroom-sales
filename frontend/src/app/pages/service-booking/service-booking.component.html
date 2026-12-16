@@ -1,65 +1,73 @@
 
-<div class="service-page">
+<div class="dashboard-container">
 
-  <!-- HEADER -->
-  <div class="page-header">
+  <!-- DASHBOARD STYLE HEADER -->
+  <div class="dashboard-header">
     <div>
-      <h1>SAI CARS SHOWROOM</h1>
-      <p>Service Management / Service Booking</p>
+      <h1>SERVICE BOOKING</h1>
+      <p>Welcome to SAI CARS SHOWROOM Service Management System</p>
     </div>
 
-    <div class="header-right">
-      <span class="header-icon">🔧</span>
-      <span>Service Department</span>
-    </div>
+    <button class="refresh-btn" (click)="loadBookings()">
+      ↻ Refresh
+    </button>
   </div>
 
-  <!-- PAGE TITLE -->
-  <div class="section-heading">
-    <div>
-      <h2>Service Booking</h2>
-      <p>Manage vehicle service appointments and customer requests.</p>
-    </div>
+  <!-- MESSAGES -->
+  <div *ngIf="loading" class="loading">
+    Loading service bookings...
   </div>
 
-  <!-- DASHBOARD CARDS -->
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="successMessage" class="success-message">
+    {{ successMessage }}
+  </div>
+
+  <!-- DASHBOARD SUMMARY CARDS -->
   <div class="stats-grid">
 
-    <div class="stat-card total-card">
+    <div class="stat-card">
       <div class="stat-icon">📋</div>
       <div>
-        <p>Total Bookings</p>
+        <h3>Total Bookings</h3>
         <h2>{{ totalBookings }}</h2>
+        <p>All service bookings</p>
       </div>
     </div>
 
-    <div class="stat-card booked-card">
+    <div class="stat-card">
       <div class="stat-icon">📅</div>
       <div>
-        <p>Booked</p>
+        <h3>Booked</h3>
         <h2>{{ bookedCount }}</h2>
+        <p>Upcoming appointments</p>
       </div>
     </div>
 
-    <div class="stat-card progress-card">
+    <div class="stat-card">
       <div class="stat-icon">⚙️</div>
       <div>
-        <p>In Progress</p>
+        <h3>In Progress</h3>
         <h2>{{ inProgressCount }}</h2>
+        <p>Vehicles under service</p>
       </div>
     </div>
 
-    <div class="stat-card completed-card">
+    <div class="stat-card">
       <div class="stat-icon">✅</div>
       <div>
-        <p>Completed</p>
+        <h3>Completed</h3>
         <h2>{{ completedCount }}</h2>
+        <p>Completed services</p>
       </div>
     </div>
 
   </div>
 
-  <!-- NEW BOOKING FORM -->
+  <!-- NEW SERVICE BOOKING -->
   <div class="content-card">
 
     <div class="card-heading">
@@ -73,7 +81,6 @@
 
       <div class="form-grid">
 
-        <!-- CUSTOMER -->
         <div class="form-group">
           <label>Customer Name *</label>
 
@@ -89,18 +96,13 @@
             <option
               *ngFor="let customer of customers"
               [ngValue]="customer.id">
-
               {{ customer.name }}
-              <span *ngIf="customer.phone">
-                - {{ customer.phone }}
-              </span>
-
+              {{ customer.phone ? ' - ' + customer.phone : '' }}
             </option>
 
           </select>
         </div>
 
-        <!-- VEHICLE REGISTRATION -->
         <div class="form-group">
           <label>Vehicle Registration *</label>
 
@@ -112,7 +114,6 @@
             required>
         </div>
 
-        <!-- BRAND -->
         <div class="form-group">
           <label>Vehicle Brand *</label>
 
@@ -124,7 +125,6 @@
             required>
         </div>
 
-        <!-- MODEL -->
         <div class="form-group">
           <label>Vehicle Model *</label>
 
@@ -136,7 +136,6 @@
             required>
         </div>
 
-        <!-- SERVICE DATE -->
         <div class="form-group">
           <label>Service Date & Time *</label>
 
@@ -147,7 +146,6 @@
             required>
         </div>
 
-        <!-- SERVICE TYPE -->
         <div class="form-group">
           <label>Service Type *</label>
 
@@ -168,7 +166,6 @@
           </select>
         </div>
 
-        <!-- CUSTOMER COMPLAINT -->
         <div class="form-group full-width">
           <label>Customer Complaint / Description</label>
 
@@ -182,16 +179,6 @@
 
       </div>
 
-      <!-- MESSAGES -->
-      <p class="error" *ngIf="errorMessage">
-        {{ errorMessage }}
-      </p>
-
-      <p class="success" *ngIf="successMessage">
-        {{ successMessage }}
-      </p>
-
-      <!-- BUTTON -->
       <div class="form-actions">
         <button
           type="submit"
@@ -207,7 +194,7 @@
 
   </div>
 
-  <!-- BOOKING HISTORY -->
+  <!-- SERVICE BOOKING HISTORY -->
   <div class="content-card">
 
     <div class="card-heading">
@@ -220,17 +207,14 @@
         type="button"
         class="refresh-btn"
         (click)="loadBookings()">
-
         ↻ Refresh
       </button>
     </div>
 
-    <!-- LOADING -->
-    <div class="loading-message" *ngIf="loading">
+    <div class="loading" *ngIf="loading">
       Loading service bookings...
     </div>
 
-    <!-- TABLE -->
     <div class="table-container" *ngIf="!loading">
 
       <table>
@@ -261,21 +245,13 @@
               <small>{{ b.customer_phone }}</small>
             </td>
 
-            <td>
-              {{ b.vehicle_brand }} {{ b.vehicle_model }}
-            </td>
+            <td>{{ b.vehicle_brand }} {{ b.vehicle_model }}</td>
 
-            <td>
-              {{ b.vehicle_registration }}
-            </td>
+            <td>{{ b.vehicle_registration }}</td>
 
-            <td>
-              {{ b.service_type }}
-            </td>
+            <td>{{ b.service_type }}</td>
 
-            <td>
-              {{ b.service_date | date:'dd-MM-yyyy HH:mm' }}
-            </td>
+            <td>{{ b.service_date | date:'dd-MM-yyyy HH:mm' }}</td>
 
             <td>
               <span
@@ -286,9 +262,7 @@
                   'status-completed': b.status === 'Completed',
                   'status-cancelled': b.status === 'Cancelled'
                 }">
-
                 {{ b.status }}
-
               </span>
             </td>
 
@@ -309,7 +283,6 @@
 
           </tr>
 
-          <!-- EMPTY STATE -->
           <tr *ngIf="bookings.length === 0">
             <td colspan="8" class="empty-message">
               No service bookings found.
@@ -322,11 +295,6 @@
 
     </div>
 
-  </div>
-
-  <!-- FOOTER -->
-  <div class="page-footer">
-    SAI CARS SHOWROOM © 2026 | Service Management System
   </div>
 
 </div>
