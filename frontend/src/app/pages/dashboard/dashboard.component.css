@@ -1,7 +1,7 @@
 
 .dashboard-container {
     padding: 25px;
-    background: #f4f6f9;
+    background: #971d7d;
     min-height: 100vh;
     font-family: Arial, sans-serif;
   }
@@ -14,21 +14,21 @@
   }
   
   .dashboard-header h1 {
-    color: #ce551d;
-    font-size: 27px;
+    color: #e9e8e8;
+    font-size: 40px;
     font-weight: 800;
     margin: 0;
   }
   
   .dashboard-header p {
-    color: #777;
-    margin-top: 8px;
+    color: #e0dfe2;
+    margin-top: 20px;
   }
   
   .refresh-btn {
-    background: #144614;
-    color: #e8bd63;
-    border: 1px solid #c69b45;
+    background: #14d114;  
+    color: #f0efec;
+    border: 1px solid #faf9f8;
     padding: 12px 22px;
     border-radius: 7px;
     cursor: pointer;
@@ -53,7 +53,7 @@
     background: white;
     padding: 25px 20px;
     border-radius: 12px;
-    border-left: 5px solid #c69b45;
+    border-left: 5px solid #db12a9;
     box-shadow: 0 4px 15px rgba(151, 167, 7, 0.07);
     transition: 0.3s;
   }
@@ -115,7 +115,7 @@
   }
   
   .welcome-card h2 {
-    color: #e8bd63;
+    color: #e9e1e0;
     font-size: 24px;
   }
   

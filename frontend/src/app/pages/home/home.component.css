@@ -8,12 +8,12 @@
     min-height: 190px;
     padding: 35px;
     border-radius: 14px;
-    background: linear-gradient(120deg, #101f3c, #243e68);
+    background: linear-gradient(120deg, #df13ac, #e210ae);
     color: white;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 8px 25px #101f3c20;
+    box-shadow: 0 8px 25px #ee0ad020;
   }
   
   .welcome-tag {
