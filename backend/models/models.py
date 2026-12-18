@@ -239,3 +239,70 @@ class ServiceBill(db.Model):
     )
 
     job_card = db.relationship("JobCard")
+
+
+# =========================
+# SERVICE PRODUCT INVENTORY
+# =========================
+
+class ServiceProduct(db.Model):
+    __tablename__ = "service_products"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    item_code = db.Column(
+        db.String(50), unique=True, nullable=False
+    )
+
+    item_name = db.Column(
+        db.String(150), nullable=False
+    )
+
+    category = db.Column(db.String(100), nullable=False)
+    brand = db.Column(db.String(100))
+
+    unit = db.Column(db.String(30), nullable=False)
+
+    purchase_price = db.Column(
+        db.Numeric(12, 2), nullable=False, default=0
+    )
+
+    selling_price = db.Column(
+        db.Numeric(12, 2), nullable=False, default=0
+    )
+
+    stock_quantity = db.Column(
+        db.Numeric(10, 2), nullable=False, default=0
+    )
+
+    minimum_stock = db.Column(
+        db.Numeric(10, 2), nullable=False, default=5
+    )
+
+    status = db.Column(
+        db.String(30), nullable=False, default="Active"
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
+# =========================
+# SERVICE PRODUCT CATEGORY MASTER
+# =========================
+
+class ServiceProductCategory(db.Model):
+    __tablename__ = "service_product_categories"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    category_name = db.Column(
+        db.String(100),
+        unique=True,
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )

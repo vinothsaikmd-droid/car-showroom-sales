@@ -7,6 +7,7 @@ import { CarInventoryComponent } from './pages/car-inventory/car-inventory.compo
 import { CustomerManagementComponent } from './pages/customer-management/customer-management.component';
 import { SalesComponent } from './pages/sales/sales.component';
 import { ServiceBookingComponent } from './pages/service-booking/service-booking.component';
+import { ServiceProductsComponent } from './pages/service-products/service-products.component';
 
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 import { HomeComponent } from './pages/home/home.component';
@@ -15,59 +16,38 @@ import { authGuard } from './services/auth.guard';
 
 export const routes: Routes = [
 
-  // LOGIN PAGE - WITHOUT SIDEBAR
+  // First page
+  {
+    path: '',
+    redirectTo: 'login',
+    pathMatch: 'full'
+  },
+
+  // Login
   {
     path: 'login',
     component: LoginComponent
   },
 
-  // MAIN APPLICATION - WITH PERMANENT SIDEBAR
+  // Protected application
   {
     path: '',
     component: MainLayoutComponent,
     canActivate: [authGuard],
     children: [
 
-      {
-        path: '',
-        redirectTo: 'home',
-        pathMatch: 'full'
-      },
-
-      {
-        path: 'home',
-        component: HomeComponent
-      },
-
-      {
-        path: 'dashboard',
-        component: DashboardComponent
-      },
-
-      {
-        path: 'cars',
-        component: CarInventoryComponent
-      },
-
-      {
-        path: 'customers',
-        component: CustomerManagementComponent
-      },
-
-      {
-        path: 'sales',
-        component: SalesComponent
-      },
-
-      {
-        path: 'service-booking',
-        component: ServiceBookingComponent
-      }
+      { path: 'home', component: HomeComponent },
+      { path: 'dashboard', component: DashboardComponent },
+      { path: 'cars', component: CarInventoryComponent },
+      { path: 'customers', component: CustomerManagementComponent },
+      { path: 'sales', component: SalesComponent },
+      { path: 'service-booking', component: ServiceBookingComponent },
+      { path: 'service-products', component: ServiceProductsComponent }
 
     ]
   },
 
-  // UNKNOWN PAGE
+  // Unknown page
   {
     path: '**',
     redirectTo: 'login'

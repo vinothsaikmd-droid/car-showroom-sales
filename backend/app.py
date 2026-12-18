@@ -11,7 +11,8 @@ from extensions import db, jwt
 
 from models.models import (
     Car, Customer, Sale, Payment, User,
-    ServiceBooking, JobCard, ServiceItem, ServiceBill
+    ServiceBooking, JobCard, ServiceItem, ServiceBill,
+    ServiceProduct, ServiceProductCategory
 )
 
 from routes.car_routes import car_bp
@@ -23,6 +24,8 @@ from routes.service_routes import service_bp
 from routes.job_card_routes import job_card_bp
 from routes.service_item_routes import service_item_bp
 from routes.service_billing_routes import service_billing_bp
+from routes.service_product_routes import service_product_bp
+
 
 def create_app():
 
@@ -36,11 +39,15 @@ def create_app():
         app,
         resources={
             r"/api/*": {
-                "origins": ["http://localhost:4200"]
+                "origins": [
+                    "http://localhost:4200",
+                    "http://127.0.0.1:4200"
+                ]
             }
         },
         allow_headers=["Content-Type", "Authorization"],
-        methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+        methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        supports_credentials=False
     )
 
     db.init_app(app)
@@ -54,8 +61,9 @@ def create_app():
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(service_bp)
     app.register_blueprint(job_card_bp)
+    app.register_blueprint(service_item_bp)
     app.register_blueprint(service_billing_bp)
-    
+    app.register_blueprint(service_product_bp)
 
     @app.route("/")
     def home():
@@ -65,7 +73,6 @@ def create_app():
 
     @app.route("/api/test")
     def test_database():
-
         try:
             db.session.execute(text("SELECT 1"))
 
