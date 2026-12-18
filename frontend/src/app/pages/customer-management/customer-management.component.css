@@ -8,7 +8,7 @@
   .customer-page {
     padding: 30px;
     min-height: 100vh;
-    background: #8482f0;
+    background: #f6f6fc;
   }
   
   .page-header {
@@ -28,7 +28,7 @@
   
   .page-header h1 {
     margin: 8px 0;
-    color: #08d13a;
+    color: #da094f;
     font-size: 30px;
     font-weight: 800;
   }
@@ -55,7 +55,7 @@
   
   .add-btn:hover,
   .save-btn:hover {
-    background: #0e6906;
+    background: #df0724;
   }
   
   .add-btn span {
@@ -91,12 +91,12 @@
   }
   
   .orange .stat-icon {
-    color: #c5b29f;
+    color: #17d620;
     background: #fff0df;
   }
   
   .green .stat-icon {
-    color: #082a88;
+    color: #0ac953;
     background: #e9f5e7;
   }
   

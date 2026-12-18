@@ -7,35 +7,35 @@
   .welcome-banner {
     min-height: 190px;
     padding: 35px;
-    border-radius: 14px;
+    border-radius: 30px;
     background: linear-gradient(120deg, #df13ac, #e210ae);
     color: white;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 8px 25px #ee0ad020;
+    box-shadow: 0 2px 25px #ee0ad020;
   }
   
   .welcome-tag {
-    color: #e5bd68;
-    font-size: 11px;
+    color: #1d11cc;
+    font-size: 36px;
     font-weight: bold;
     letter-spacing: 2px;
   }
   
   .welcome-banner h1 {
     margin: 12px 0;
-    font-size: 30px;
+    font-size: 70px;
   }
   
   .welcome-banner p {
     color: #d2dbea;
-    font-size: 14px;
+    font-size: 12px;
     margin: 6px 0;
   }
   
   .banner-icon {
-    font-size: 85px;
+    font-size: 30px;
     padding: 15px;
   }
   
@@ -46,13 +46,13 @@
   .section-heading h2 {
     color: #101f3c;
     margin: 0 0 7px;
-    font-size: 21px;
+    font-size: 40px;
   }
   
   .section-heading p {
     color: #7c8798;
     margin: 0;
-    font-size: 13px;
+    font-size: 40px;
   }
   
   .module-grid {
