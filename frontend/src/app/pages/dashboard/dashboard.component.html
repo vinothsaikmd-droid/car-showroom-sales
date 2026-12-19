@@ -1,28 +1,34 @@
 
 <div class="dashboard-container">
 
+  <!-- DASHBOARD HEADER -->
   <div class="dashboard-header">
     <div>
       <h1>SHOWROOM DASHBOARD</h1>
-      <p>Welcome to Car Showroom Sales Management System</p>
+      <p>Welcome to SAI CAR SHOWROOM Sales Management System</p>
     </div>
 
-    <button class="refresh-btn" (click)="loadDashboard()">
+    <button
+      class="refresh-btn"
+      (click)="refreshDashboard()">
       ↻ Refresh
     </button>
   </div>
 
+  <!-- LOADING -->
   <div *ngIf="loading" class="loading">
     Loading dashboard...
   </div>
 
+  <!-- ERROR -->
   <div *ngIf="errorMessage" class="error-message">
     {{ errorMessage }}
   </div>
 
+  <!-- STATISTICS -->
   <div class="stats-grid">
 
-    <div class="stat-card cars">
+    <div class="stat-card">
       <div class="stat-icon">🚘</div>
       <div>
         <h3>Total Cars</h3>
@@ -31,7 +37,7 @@
       </div>
     </div>
 
-    <div class="stat-card customers">
+    <div class="stat-card">
       <div class="stat-icon">👥</div>
       <div>
         <h3>Total Customers</h3>
@@ -40,7 +46,7 @@
       </div>
     </div>
 
-    <div class="stat-card sales">
+    <div class="stat-card">
       <div class="stat-icon">🛒</div>
       <div>
         <h3>Total Sales</h3>
@@ -49,21 +55,25 @@
       </div>
     </div>
 
-    <div class="stat-card revenue">
+    <div class="stat-card">
       <div class="stat-icon">₹</div>
       <div>
         <h3>Total Revenue</h3>
-        <h2>₹{{ totalRevenue | number:'1.0-0' }}</h2>
+        <h2>
+          ₹{{ totalRevenue | number:'1.2-2' }}
+        </h2>
         <p>Total sales revenue</p>
       </div>
     </div>
 
   </div>
 
+  <!-- DASHBOARD CONTENT -->
   <div class="dashboard-content">
 
     <div class="welcome-card">
       <h2>Welcome to Your Showroom</h2>
+
       <p>
         Manage your car inventory, customers, sales
         and vehicle services from one place.
@@ -81,6 +91,140 @@
       <a routerLink="/sales">🛒 Sales Management</a>
 
       <a routerLink="/service-booking">🔧 Service Booking</a>
+
+    </div>
+
+  </div>
+
+  <!-- RECENT SALES -->
+  <div class="recent-sales-section">
+
+    <div class="recent-sales-header">
+
+      <div>
+        <h2>Recent Sales</h2>
+        <p>Latest five vehicle sales and GST invoices</p>
+      </div>
+
+      <button
+        class="refresh-btn"
+        (click)="loadRecentSales()">
+        ↻ Refresh Sales
+      </button>
+
+    </div>
+
+    <!-- SALES LOADING -->
+    <div *ngIf="salesLoading" class="loading">
+      Loading recent sales...
+    </div>
+
+    <!-- SALES ERROR -->
+    <div
+      *ngIf="salesErrorMessage"
+      class="error-message">
+      {{ salesErrorMessage }}
+    </div>
+
+    <!-- SALES TABLE -->
+    <div
+      class="sales-table-wrapper"
+      *ngIf="!salesLoading && recentSales.length > 0">
+
+      <table class="recent-sales-table">
+
+        <thead>
+          <tr>
+            <th>Invoice No.</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Vehicle</th>
+            <th>Qty</th>
+            <th>Taxable Amount</th>
+            <th>GST</th>
+            <th>Grand Total</th>
+            <th>Payment</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let sale of recentSales">
+
+            <td class="invoice-number">
+              {{ sale.sale_number }}
+            </td>
+
+            <td>
+              {{ sale.sale_date | date:'dd-MM-yyyy' }}
+            </td>
+
+            <td>
+              <strong>{{ sale.customer_name }}</strong>
+              <small>{{ sale.customer_phone }}</small>
+            </td>
+
+            <td>
+              {{ sale.car_name }}
+            </td>
+
+            <td>
+              {{ sale.quantity }}
+            </td>
+
+            <td class="amount">
+              ₹{{ sale.taxable_amount | number:'1.2-2' }}
+            </td>
+
+            <td class="amount">
+              <strong>
+                ₹{{ sale.gst_amount | number:'1.2-2' }}
+              </strong>
+              <small>{{ sale.gst_percentage }}%</small>
+            </td>
+
+            <td class="grand-total-cell">
+              ₹{{ sale.total_amount | number:'1.2-2' }}
+            </td>
+
+            <td>
+              {{ sale.payment_method || 'N/A' }}
+            </td>
+
+            <td>
+              <button
+                type="button"
+                class="print-btn"
+                (click)="printInvoice(sale)">
+                🖨 Print Bill
+              </button>
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- NO SALES -->
+    <div
+      *ngIf="!salesLoading && recentSales.length === 0 && !salesErrorMessage"
+      class="no-sales">
+
+      <div class="empty-icon">📄</div>
+
+      <h3>No Recent Sales Found</h3>
+
+      <p>
+        Your latest car sales will appear here.
+      </p>
+
+      <a routerLink="/sales">
+        Create New Sale
+      </a>
 
     </div>
 

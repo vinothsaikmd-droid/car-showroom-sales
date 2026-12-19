@@ -33,7 +33,10 @@ def get_service_bookings():
             "vehicle_registration": b.vehicle_registration,
             "vehicle_brand": b.vehicle_brand,
             "vehicle_model": b.vehicle_model,
-            "service_date": b.service_date.isoformat(),
+            "service_date": (
+                b.service_date.isoformat()
+                if b.service_date else None
+            ),
             "service_type": b.service_type,
             "customer_complaint": b.customer_complaint,
             "status": b.status
@@ -53,27 +56,33 @@ def create_service_booking():
     data = request.get_json() or {}
 
     try:
-        customer_id = data.get("customer_id")
+        customer_id = int(data.get("customer_id"))
         car_id = data.get("car_id")
+
+        if car_id is not None:
+            car_id = int(car_id)
 
         registration = (
             data.get("vehicle_registration") or ""
         ).strip()
 
-        brand = (data.get("vehicle_brand") or "").strip()
-        model = (data.get("vehicle_model") or "").strip()
-        service_type = (data.get("service_type") or "").strip()
+        brand = (
+            data.get("vehicle_brand") or ""
+        ).strip()
+
+        model = (
+            data.get("vehicle_model") or ""
+        ).strip()
+
+        service_type = (
+            data.get("service_type") or ""
+        ).strip()
 
         complaint = (
             data.get("customer_complaint") or ""
         ).strip()
 
         date_value = data.get("service_date")
-
-        if not customer_id:
-            return jsonify({
-                "message": "Customer is required"
-            }), 400
 
         if not registration or not brand or not model:
             return jsonify({
@@ -91,8 +100,6 @@ def create_service_booking():
             return jsonify({
                 "message": "Customer not found"
             }), 404
-
-        car = None
 
         if car_id is not None:
             car = db.session.get(Car, car_id)
@@ -132,11 +139,11 @@ def create_service_booking():
             "status": booking.status
         }), 201
 
-    except ValueError:
+    except (ValueError, TypeError):
         db.session.rollback()
 
         return jsonify({
-            "message": "Invalid service date. Use ISO format."
+            "message": "Invalid customer, car or service date"
         }), 400
 
     except Exception as e:
@@ -177,7 +184,10 @@ def get_service_booking(booking_id):
         "vehicle_registration": booking.vehicle_registration,
         "vehicle_brand": booking.vehicle_brand,
         "vehicle_model": booking.vehicle_model,
-        "service_date": booking.service_date.isoformat(),
+        "service_date": (
+            booking.service_date.isoformat()
+            if booking.service_date else None
+        ),
         "service_type": booking.service_type,
         "customer_complaint": booking.customer_complaint,
         "status": booking.status

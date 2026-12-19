@@ -6,7 +6,7 @@
   }
   
   .dashboard-container {
-    padding: 26px;
+    padding: 45px;
     background: #f4f6f9;
     min-height: 100vh;
     color: #d80cd8;
@@ -24,16 +24,17 @@
   }
   
   .dashboard-header h1 {
-    font-size: 29px;
+    font-size: 45px;
     margin: 8px 0;
     color: #ce0707;
     font-weight: 700;
   }
   
   .dashboard-header p {
-    color: #7b8795;
-    font-size: 13px;
+    color: #0f75e9;
+    font-size: 25px;
     margin: 0;
+    font-weight: 700;
   }
   
   .refresh-btn,
@@ -43,14 +44,14 @@
     border: none;
     padding: 12px 20px;
     border-radius: 7px;
-    font-weight: 600;
+    font-weight: 400;
     cursor: pointer;
     transition: 0.2s;
   }
   
   .refresh-btn:hover,
   .primary-btn:hover {
-    background: #1b392e;
+    background: #eef861;
   }
   
   /* SUMMARY CARDS */
@@ -99,14 +100,14 @@
   }
   
   .stat-card h2 {
-    font-size: 22px;
-    color: #263e52;
+    font-size: 30px;
+    color: #560fe4;
     margin: 0;
   }
   
   .stat-card p {
-    font-size: 11px;
-    color: #929ca7;
+    font-size: 18px;
+    color: #e00d42;
     margin: 6px 0 0;
   }
   
