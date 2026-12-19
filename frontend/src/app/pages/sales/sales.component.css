@@ -30,7 +30,7 @@
   }
   
   .page-header p {
-    color: #7c897f;
+    color: #f80b3f;
     font-size: 14px;
     margin: 0;
   }
@@ -58,13 +58,13 @@
     padding: 13px 17px;
     border-radius: 8px;
     margin-bottom: 18px;
-    font-size: 14px;
+    font-size: 50px;
     font-weight: 600;
   }
   
   .success-alert {
     background: #e5f3e8;
-    color: #236b3a;
+    color: #1a44ce;
     border: 1px solid #b9dfc2;
   }
   
@@ -85,7 +85,7 @@
   
   .summary-card {
     background: #fff;
-    border: 1px solid #e6e9e3;
+    border: 1px solid #1ee02e;
     border-radius: 12px;
     padding: 22px;
     display: flex;
@@ -97,7 +97,7 @@
   
   .summary-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba(35, 57, 43, 0.10);
+    box-shadow: 0 8px 20px rgba(40, 187, 94, 0.1);
   }
   
   .summary-icon {
@@ -110,20 +110,20 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 25px;
+    font-size: 60px;
     font-weight: 800;
   }
   
   .summary-card p {
     margin: 0 0 8px;
-    color: #89938b;
+    color: #1127f5;
     font-size: 13px;
     font-weight: 600;
   }
   
   .summary-card h2 {
     margin: 0;
-    color: #294638;
+    color: #290ad6;
     font-size: 23px;
     font-weight: 800;
   }
@@ -150,9 +150,9 @@
   }
   
   .section-header h2 {
-    font-size: 19px;
+    font-size: 24px;
     font-weight: 800;
-    color: #294638;
+    color: #eb4b0b;
     margin: 0 0 6px;
   }
   
@@ -257,7 +257,7 @@
   }
   
   .vehicle-info span {
-    color: #879188;
+    color: #25e738;
     font-size: 12px;
     font-weight: 600;
   }
@@ -331,7 +331,7 @@
   }
   
   thead {
-    background: #344f40;
+    background: #df096d;
   }
   
   thead th {
@@ -346,7 +346,7 @@
   tbody td {
     padding: 15px 13px;
     border-bottom: 1px solid #edf0ec;
-    color: #526157;
+    color: #535261;
     font-size: 13px;
     white-space: nowrap;
   }
@@ -366,7 +366,7 @@
   
   tbody td strong {
     display: block;
-    color: #344f40;
+    color: #e7ebe9;
     font-size: 13px;
   }
   
@@ -385,7 +385,7 @@
   .payment-badge {
     display: inline-block;
     background: #f7f0df;
-    color: #96742f;
+    color: #2617f0;
     border: 1px solid #ead9ad;
     padding: 6px 10px;
     border-radius: 20px;
