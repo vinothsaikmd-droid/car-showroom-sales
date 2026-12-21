@@ -71,7 +71,6 @@ export class CarInventoryComponent implements OnInit {
     this.loadCars();
   }
 
-  // Empty form
   private emptyCarForm(): CarForm {
     return {
       brand: '',
@@ -86,7 +85,8 @@ export class CarInventoryComponent implements OnInit {
     };
   }
 
-  // Load cars from Flask and PostgreSQL
+  // LOAD CARS
+
   loadCars(): void {
     this.loading = true;
     this.errorMessage = '';
@@ -109,7 +109,8 @@ export class CarInventoryComponent implements OnInit {
     });
   }
 
-  // Total stock
+  // SUMMARY CALCULATIONS
+
   get totalStock(): number {
     return this.cars.reduce(
       (total, car) => total + Number(car.stock_quantity || 0),
@@ -117,14 +118,12 @@ export class CarInventoryComponent implements OnInit {
     );
   }
 
-  // Models currently available
   get availableModels(): number {
     return this.cars.filter(
       car => Number(car.stock_quantity) > 0
     ).length;
   }
 
-  // Total inventory value
   get totalValue(): number {
     return this.cars.reduce(
       (total, car) =>
@@ -135,7 +134,8 @@ export class CarInventoryComponent implements OnInit {
     );
   }
 
-  // Search and fuel filter
+  // SEARCH AND FILTER
+
   filterCars(): void {
     const search = this.searchText.trim().toLowerCase();
 
@@ -156,27 +156,33 @@ export class CarInventoryComponent implements OnInit {
     });
   }
 
-  // Change card/table view
+  // CARD / TABLE VIEW
+
   setView(view: 'cards' | 'table'): void {
     this.viewMode = view;
   }
 
-  // Car image
+  // CAR IMAGE
+
   getCarImage(car: Car): string {
     return 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900';
   }
 
-  // Open add form
+  // OPEN ADD FORM
+
   openAddForm(): void {
     this.isEditing = false;
     this.editingCarId = null;
     this.carForm = this.emptyCarForm();
+
     this.errorMessage = '';
     this.message = '';
+
     this.showForm = true;
   }
 
-  // Open edit form
+  // EDIT CAR
+
   editCar(car: Car): void {
     this.isEditing = true;
     this.editingCarId = car.id;
@@ -195,10 +201,12 @@ export class CarInventoryComponent implements OnInit {
 
     this.errorMessage = '';
     this.message = '';
+
     this.showForm = true;
   }
 
-  // Close form
+  // CLOSE FORM
+
   closeForm(): void {
     this.showForm = false;
     this.isEditing = false;
@@ -206,7 +214,8 @@ export class CarInventoryComponent implements OnInit {
     this.errorMessage = '';
   }
 
-  // Add or update car
+  // SAVE CAR
+
   saveCar(): void {
 
     this.message = '';
@@ -258,6 +267,7 @@ export class CarInventoryComponent implements OnInit {
 
     request.subscribe({
       next: (response: any) => {
+
         this.message =
           response?.message ||
           (this.isEditing
@@ -265,10 +275,13 @@ export class CarInventoryComponent implements OnInit {
             : 'Car added successfully.');
 
         this.saving = false;
+
         this.closeForm();
         this.loadCars();
       },
+
       error: (error) => {
+
         console.error('Car saving error:', error);
 
         this.errorMessage =
@@ -280,7 +293,8 @@ export class CarInventoryComponent implements OnInit {
     });
   }
 
-  // Delete car
+  // DELETE CAR
+
   deleteCar(car: Car): void {
 
     const confirmed = window.confirm(
@@ -295,13 +309,17 @@ export class CarInventoryComponent implements OnInit {
     this.errorMessage = '';
 
     this.http.delete(`${this.apiUrl}/${car.id}`).subscribe({
+
       next: (response: any) => {
+
         this.message =
           response?.message || 'Car deleted successfully.';
 
         this.loadCars();
       },
+
       error: (error) => {
+
         console.error('Car delete error:', error);
 
         this.errorMessage =
