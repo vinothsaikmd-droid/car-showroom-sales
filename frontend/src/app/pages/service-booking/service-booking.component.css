@@ -1,7 +1,7 @@
 
 :host {
   display: block;
-  color: #142b46;
+  color: #f1c13c;
 }
 
 .dashboard-container {
@@ -23,6 +23,7 @@
 .dashboard-header h1 {
   color: #ce551d;
   font-size: 27px;
+  font-weight: bold
   font-weight: 800;
   margin: 0;
 }
@@ -101,7 +102,7 @@
 }
 
 .stat-card p {
-  color: #999;
+  color: #d113a8;
   font-size: 12px;
   margin: 0;
 }
@@ -125,15 +126,15 @@
 }
 
 .card-heading h2 {
-  color: #142b46;
+  color: #d83d0e;
   margin: 0 0 8px;
   font-size: 21px;
 }
 
 .card-heading p {
-  color: #777;
+  color: #0c1dad;
   margin: 0;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 /* BOOKING FORM */
@@ -205,7 +206,7 @@
 }
 
 .primary-btn:hover {
-  background: #203e60;
+  background: #7aa8db;
 }
 
 .primary-btn:disabled {
@@ -298,7 +299,7 @@ td small {
 
 .error-message {
   padding: 15px;
-  color: #b42318;
+  color: #f33326;
   background: #feeceb;
   border-radius: 7px;
   margin-bottom: 20px;
@@ -306,7 +307,7 @@ td small {
 
 .success-message {
   padding: 15px;
-  color: #167044;
+  color: #ec4310;
   background: #e0f5e9;
   border-radius: 7px;
   margin-bottom: 20px;

@@ -32,6 +32,22 @@ interface Sale {
   unit_price: number;
   total_amount: number;
   payment_method: string | null;
+  gst_percentage?: number;
+  gst_amount?: number;
+  taxable_amount?: number;
+  paid_amount?: number;
+  balance_amount?: number;
+}
+
+interface InvoiceBreakup {
+  taxableAmount: number;
+  gstPercentage: number;
+  gstAmount: number;
+  cgst: number;
+  sgst: number;
+  grandTotal: number;
+  paidAmount: number;
+  balanceAmount: number;
 }
 
 @Component({
@@ -52,6 +68,9 @@ export class SalesComponent implements OnInit {
   selectedCustomerId: number | null = null;
   selectedCarId: number | null = null;
 
+  selectedSale: Sale | null = null;
+  invoiceBreakup: InvoiceBreakup | null = null;
+
   quantity = 1;
   unitPrice = 0;
   paymentMethod = 'Cash';
@@ -70,91 +89,74 @@ export class SalesComponent implements OnInit {
     this.loadSales();
   }
 
-  // Load customers from PostgreSQL
   loadCustomers(): void {
     this.http.get<Customer[]>(`${this.apiUrl}/customers`)
       .subscribe({
-        next: (data) => {
-          this.customers = data;
-        },
-        error: (error) => {
-          console.error('Customer loading error:', error);
+        next: data => this.customers = data,
+        error: error => {
+          console.error(error);
           this.errorMessage = 'Unable to load customers.';
         }
       });
   }
 
-  // Load cars from PostgreSQL
   loadCars(): void {
     this.http.get<Car[]>(`${this.apiUrl}/cars`)
       .subscribe({
-        next: (data) => {
-          this.cars = data;
-        },
-        error: (error) => {
-          console.error('Car loading error:', error);
+        next: data => this.cars = data,
+        error: error => {
+          console.error(error);
           this.errorMessage = 'Unable to load cars.';
         }
       });
   }
 
-  // Load sales history
   loadSales(): void {
     this.loading = true;
 
     this.http.get<Sale[]>(`${this.apiUrl}/sales`)
       .subscribe({
-        next: (data) => {
+        next: data => {
           this.sales = data;
           this.loading = false;
         },
-        error: (error) => {
-          console.error('Sales loading error:', error);
+        error: error => {
+          console.error(error);
           this.errorMessage = 'Unable to load sales.';
           this.loading = false;
         }
       });
   }
 
-  // When a car is selected, get its price
   selectCar(): void {
-    const selectedCar = this.cars.find(
-      car => car.id === Number(this.selectedCarId)
+    const car = this.cars.find(
+      item => item.id === Number(this.selectedCarId)
     );
 
-    if (selectedCar) {
-      this.unitPrice = Number(selectedCar.price);
-    } else {
-      this.unitPrice = 0;
-    }
+    this.unitPrice = car ? Number(car.price) : 0;
   }
 
-  // Selected car details
   get selectedCar(): Car | undefined {
     return this.cars.find(
       car => car.id === Number(this.selectedCarId)
     );
   }
 
-  // Calculate total amount
   get totalAmount(): number {
     return this.unitPrice * this.quantity;
   }
 
-  // Total sales count
   get totalSales(): number {
     return this.sales.length;
   }
 
-  // Total revenue
   get totalRevenue(): number {
     return this.sales.reduce(
-      (total, sale) => total + Number(sale.total_amount),
+      (total, sale) => total + Number(sale.total_amount || 0),
       0
     );
   }
 
-  // Save new sale
   saveSale(): void {
 
     this.message = '';
@@ -176,13 +178,14 @@ export class SalesComponent implements OnInit {
     }
 
     if (!this.paymentMethod) {
-      this.errorMessage = 'Please select a payment method.';
+      this.errorMessage = 'Please select payment method.';
       return;
     }
 
-    if (this.selectedCar && this.quantity > this.selectedCar.stock_quantity) {
+    if (this.selectedCar &&
+        this.quantity > this.selectedCar.stock_quantity) {
       this.errorMessage =
-        `Only ${this.selectedCar.stock_quantity} cars are available in stock.`;
+        `Only ${this.selectedCar.stock_quantity} cars are available.`;
       return;
     }
 
@@ -197,35 +200,83 @@ export class SalesComponent implements OnInit {
 
     this.http.post<any>(`${this.apiUrl}/sales`, saleData)
       .subscribe({
-        next: (response) => {
+        next: response => {
           this.message = response.message || 'Sale saved successfully!';
-
           this.saving = false;
-
           this.clearForm();
-
-          // Refresh data after successful sale
           this.loadSales();
           this.loadCars();
         },
-        error: (error) => {
-          console.error('Sale saving error:', error);
-
+        error: error => {
+          console.error(error);
           this.errorMessage =
-            error.error?.message || 'Unable to save sale. Please try again.';
-
+            error.error?.message || 'Unable to save sale.';
           this.saving = false;
         }
       });
   }
 
-  // Clear sale form
   clearForm(): void {
     this.selectedCustomerId = null;
     this.selectedCarId = null;
     this.quantity = 1;
     this.unitPrice = 0;
     this.paymentMethod = 'Cash';
+  }
+
+  // OPEN PAYMENT DETAILS AND INVOICE
+
+  openPaymentDetails(sale: Sale): void {
+
+    this.selectedSale = sale;
+
+    const grandTotal = Number(sale.total_amount || 0);
+    const gstPercentage = Number(sale.gst_percentage ?? 18);
+
+    // Existing GST records are used when available.
+    // Otherwise calculate a display-only breakup assuming
+    // the stored total is GST-inclusive.
+
+    let taxableAmount = Number(sale.taxable_amount || 0);
+    let gstAmount = Number(sale.gst_amount || 0);
+
+    if (sale.taxable_amount == null ||
+        sale.gst_amount == null) {
+      taxableAmount = grandTotal / (1 + gstPercentage / 100);
+      gstAmount = grandTotal - taxableAmount;
+    }
+
+    const paidAmount = Number(
+      sale.paid_amount ?? grandTotal
+    );
+
+    const balanceAmount = Number(
+      sale.balance_amount ?? Math.max(0, grandTotal - paidAmount)
+    );
+
+    this.invoiceBreakup = {
+      taxableAmount,
+      gstPercentage,
+      gstAmount,
+      cgst: gstAmount / 2,
+      sgst: gstAmount / 2,
+      grandTotal,
+      paidAmount,
+      balanceAmount
+    };
+  }
+
+  closeInvoice(): void {
+    this.selectedSale = null;
+    this.invoiceBreakup = null;
+  }
+
+  printInvoice(): void {
+    if (!this.selectedSale || !this.invoiceBreakup) {
+      return;
+    }
+
+    window.print();
   }
 
 }

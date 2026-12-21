@@ -24,22 +24,22 @@
   }
   
   .dashboard-header h1 {
-    font-size: 45px;
+    font-size: 30px;
     margin: 8px 0;
     color: #ce0707;
-    font-weight: 700;
+    font-weight: 1000;
   }
   
   .dashboard-header p {
     color: #0f75e9;
-    font-size: 25px;
+    font-size: 20px;
     margin: 0;
     font-weight: 700;
   }
   
   .refresh-btn,
   .primary-btn {
-    background: #284b3e;
+    background: #15c7be;
     color: white;
     border: none;
     padding: 12px 20px;
@@ -71,7 +71,7 @@
     padding: 21px;
     border-radius: 10px;
     border: 1px solid #e8edf1;
-    box-shadow: 0 3px 12px rgba(20, 40, 60, 0.04);
+    box-shadow: 0 3px 12px rgba(228, 139, 22, 0.04);
     transition: transform 0.2s, box-shadow 0.2s;
   }
   
@@ -95,7 +95,7 @@
   
   .stat-card h3 {
     font-size: 12px;
-    color: #778391;
+    color: #23d40b;
     margin: 0 0 7px;
   }
   
@@ -132,13 +132,14 @@
   
   .card-heading h2 {
     font-size: 18px;
-    color: #294638;
+    font-weight: bold;
+    color: #f13412;
     margin: 0 0 7px;
   }
   
   .card-heading p {
-    color: #7b8795;
-    font-size: 13px;
+    color: #53190a;
+    font-size: 12px;
     margin: 0;
   }
   
@@ -260,7 +261,7 @@
     padding: 6px 9px;
     border-radius: 5px;
     background: #fff0e9;
-    color: #c65d34;
+    color: #52bcd6;
     font-weight: 700;
   }
   
@@ -274,12 +275,12 @@
   
   .status-active {
     background: #e7f5eb;
-    color: #247344;
+    color: #391db6;
   }
   
   .status-inactive {
     background: #f0f0f0;
-    color: #777;
+    color: #131da8;
   }
   
   .action-buttons {

@@ -1,310 +1,589 @@
 
 <div class="sales-page">
 
-    <!-- PAGE HEADER -->
-    <div class="page-header">
-      <div>
-        <h1>SALES MANAGEMENT</h1>
-        <p>Manage vehicle sales, customers and payments</p>
-      </div>
-  
-      <button class="refresh-btn" (click)="loadSales(); loadCars(); loadCustomers()">
-        ↻ Refresh
-      </button>
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+
+    <div>
+      <h1>SALES MANAGEMENT</h1>
+      <p>Manage vehicle sales, customers and payments</p>
     </div>
-  
-    <!-- SUCCESS MESSAGE -->
-    <div class="alert success-alert" *ngIf="message">
-      {{ message }}
-    </div>
-  
-    <!-- ERROR MESSAGE -->
-    <div class="alert error-alert" *ngIf="errorMessage">
-      {{ errorMessage }}
-    </div>
-  
-    <!-- SALES SUMMARY -->
-    <div class="summary-grid">
-  
-      <div class="summary-card">
-        <div class="summary-icon">▣</div>
-        <div>
-          <p>Total Sales</p>
-          <h2>{{ totalSales }}</h2>
-        </div>
-      </div>
-  
-      <div class="summary-card">
-        <div class="summary-icon">₹</div>
-        <div>
-          <p>Total Revenue</p>
-          <h2>₹{{ totalRevenue | number:'1.2-2' }}</h2>
-        </div>
-      </div>
-  
-      <div class="summary-card">
-        <div class="summary-icon">♙</div>
-        <div>
-          <p>Total Customers</p>
-          <h2>{{ customers.length }}</h2>
-        </div>
-      </div>
-  
-      <div class="summary-card">
-        <div class="summary-icon">🚘</div>
-        <div>
-          <p>Available Models</p>
-          <h2>{{ cars.length }}</h2>
-        </div>
-      </div>
-  
-    </div>
-  
-    <!-- CREATE SALE SECTION -->
-    <div class="content-card">
-  
-      <div class="section-header">
-        <div>
-          <h2>CREATE A NEW SALE</h2>
-          <p>Enter customer and vehicle details</p>
-        </div>
-        <span class="section-badge">NEW INVOICE</span>
-      </div>
-  
-      <form (ngSubmit)="saveSale()" #saleForm="ngForm">
-  
-        <div class="form-grid">
-  
-          <!-- CUSTOMER -->
-          <div class="form-group">
-            <label>Select Customer *</label>
-  
-            <select
-              name="customer"
-              [(ngModel)]="selectedCustomerId"
-              required>
-  
-              <option [ngValue]="null">Choose Customer</option>
-  
-              <option
-                *ngFor="let customer of customers"
-                [ngValue]="customer.id">
-  
-                {{ customer.name }} - {{ customer.phone }}
-  
-              </option>
-  
-            </select>
-          </div>
-  
-          <!-- CAR -->
-          <div class="form-group">
-            <label>Select Vehicle *</label>
-  
-            <select
-              name="car"
-              [(ngModel)]="selectedCarId"
-              (ngModelChange)="selectCar()"
-              required>
-  
-              <option [ngValue]="null">Choose Vehicle</option>
-  
-              <option
-                *ngFor="let car of cars"
-                [ngValue]="car.id"
-                [disabled]="car.stock_quantity <= 0">
-  
-                {{ car.brand }} {{ car.model }}
-                {{ car.variant || '' }}
-                (Stock: {{ car.stock_quantity }})
-  
-              </option>
-  
-            </select>
-          </div>
-  
-          <!-- QUANTITY -->
-          <div class="form-group">
-            <label>Quantity *</label>
-  
-            <input
-              type="number"
-              name="quantity"
-              [(ngModel)]="quantity"
-              min="1"
-              step="1"
-              required>
-          </div>
-  
-          <!-- UNIT PRICE -->
-          <div class="form-group">
-            <label>Vehicle Price (₹)</label>
-  
-            <input
-              type="number"
-              [value]="unitPrice"
-              readonly>
-          </div>
-  
-          <!-- PAYMENT METHOD -->
-          <div class="form-group">
-            <label>Payment Method *</label>
-  
-            <select
-              name="paymentMethod"
-              [(ngModel)]="paymentMethod"
-              required>
-  
-              <option value="Cash">Cash</option>
-              <option value="UPI">UPI</option>
-              <option value="Card">Card</option>
-  
-            </select>
-          </div>
-  
-          <!-- TOTAL -->
-          <div class="form-group">
-            <label>Total Amount</label>
-  
-            <input
-              type="text"
-              [value]="'₹' + (totalAmount | number:'1.2-2')"
-              readonly
-              class="total-input">
-          </div>
-  
-        </div>
-  
-        <!-- SELECTED VEHICLE DETAILS -->
-        <div class="vehicle-info" *ngIf="selectedCar">
-  
-          <div>
-            <span>Vehicle</span>
-            <strong>{{ selectedCar.brand }} {{ selectedCar.model }}</strong>
-          </div>
-  
-          <div>
-            <span>Available Stock</span>
-            <strong>{{ selectedCar.stock_quantity }}</strong>
-          </div>
-  
-          <div>
-            <span>Unit Price</span>
-            <strong>₹{{ unitPrice | number:'1.2-2' }}</strong>
-          </div>
-  
-        </div>
-  
-        <!-- FORM BUTTONS -->
-        <div class="form-actions">
-  
-          <button
-            type="button"
-            class="clear-btn"
-            (click)="clearForm()">
-            Clear
-          </button>
-  
-          <button
-            type="submit"
-            class="save-btn"
-            [disabled]="saving || !saleForm.valid">
-  
-            <span *ngIf="!saving">✓ Save Sale</span>
-            <span *ngIf="saving">Saving...</span>
-  
-          </button>
-  
-        </div>
-  
-      </form>
-  
-    </div>
-  
-    <!-- SALES HISTORY -->
-    <div class="content-card history-card">
-  
-      <div class="section-header">
-        <div>
-          <h2>RECENT SALES</h2>
-          <p>Vehicle sales transaction history</p>
-        </div>
-        <span class="record-count">{{ sales.length }} Records</span>
-      </div>
-  
-      <div class="table-wrapper">
-  
-        <table>
-  
-          <thead>
-            <tr>
-              <th>Invoice No.</th>
-              <th>Date</th>
-              <th>Customer</th>
-              <th>Vehicle</th>
-              <th>Qty</th>
-              <th>Unit Price</th>
-              <th>Total Amount</th>
-              <th>Payment</th>
-            </tr>
-          </thead>
-  
-          <tbody>
-  
-            <tr *ngFor="let sale of sales">
-  
-              <td class="invoice-number">
-                {{ sale.sale_number }}
-              </td>
-  
-              <td>
-                {{ sale.sale_date | date:'dd MMM yyyy' }}
-              </td>
-  
-              <td>
-                <strong>{{ sale.customer_name }}</strong>
-                <small>{{ sale.customer_phone }}</small>
-              </td>
-  
-              <td>{{ sale.car_name }}</td>
-  
-              <td>{{ sale.quantity }}</td>
-  
-              <td>
-                ₹{{ sale.unit_price | number:'1.2-2' }}
-              </td>
-  
-              <td class="amount">
-                ₹{{ sale.total_amount | number:'1.2-2' }}
-              </td>
-  
-              <td>
-                <span class="payment-badge">
-                  {{ sale.payment_method || 'N/A' }}
-                </span>
-              </td>
-  
-            </tr>
-  
-            <tr *ngIf="!loading && sales.length === 0">
-              <td colspan="8" class="empty-state">
-                No sales records found.
-              </td>
-            </tr>
-  
-            <tr *ngIf="loading">
-              <td colspan="8" class="empty-state">
-                Loading sales records...
-              </td>
-            </tr>
-  
-          </tbody>
-  
-        </table>
-  
-      </div>
-  
-    </div>
-  
+
+    <button class="refresh-btn"
+      (click)="loadSales(); loadCars(); loadCustomers()">
+      ↻ Refresh
+    </button>
+
   </div>
-  
+
+  <!-- SUCCESS MESSAGE -->
+  <div class="alert success-alert" *ngIf="message">
+    {{ message }}
+  </div>
+
+  <!-- ERROR MESSAGE -->
+  <div class="alert error-alert" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon">▣</div>
+      <div>
+        <p>Total Sales</p>
+        <h2>{{ totalSales }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon">₹</div>
+      <div>
+        <p>Total Revenue</p>
+        <h2>₹{{ totalRevenue | number:'1.2-2' }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon">♙</div>
+      <div>
+        <p>Total Customers</p>
+        <h2>{{ customers.length }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon">🚘</div>
+      <div>
+        <p>Available Models</p>
+        <h2>{{ cars.length }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CREATE NEW SALE -->
+  <div class="content-card">
+
+    <div class="section-header">
+
+      <div>
+        <h2>CREATE A NEW SALE</h2>
+        <p>Enter customer and vehicle details</p>
+      </div>
+
+      <span class="section-badge">NEW INVOICE</span>
+
+    </div>
+
+    <form (ngSubmit)="saveSale()" #saleForm="ngForm">
+
+      <div class="form-grid">
+
+        <!-- CUSTOMER -->
+        <div class="form-group">
+
+          <label>Select Customer *</label>
+
+          <select
+            name="customer"
+            [(ngModel)]="selectedCustomerId"
+            required>
+
+            <option [ngValue]="null">Choose Customer</option>
+
+            <option
+              *ngFor="let customer of customers"
+              [ngValue]="customer.id">
+
+              {{ customer.name }} - {{ customer.phone }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+        <!-- VEHICLE -->
+        <div class="form-group">
+
+          <label>Select Vehicle *</label>
+
+          <select
+            name="car"
+            [(ngModel)]="selectedCarId"
+            (ngModelChange)="selectCar()"
+            required>
+
+            <option [ngValue]="null">Choose Vehicle</option>
+
+            <option
+              *ngFor="let car of cars"
+              [ngValue]="car.id"
+              [disabled]="car.stock_quantity <= 0">
+
+              {{ car.brand }} {{ car.model }}
+              {{ car.variant || '' }}
+              (Stock: {{ car.stock_quantity }})
+
+            </option>
+
+          </select>
+
+        </div>
+
+        <!-- QUANTITY -->
+        <div class="form-group">
+
+          <label>Quantity *</label>
+
+          <input
+            type="number"
+            name="quantity"
+            [(ngModel)]="quantity"
+            min="1"
+            step="1"
+            required>
+
+        </div>
+
+        <!-- UNIT PRICE -->
+        <div class="form-group">
+
+          <label>Vehicle Price (₹)</label>
+
+          <input
+            type="number"
+            [value]="unitPrice"
+            readonly>
+
+        </div>
+
+        <!-- PAYMENT METHOD -->
+        <div class="form-group">
+
+          <label>Payment Method *</label>
+
+          <select
+            name="paymentMethod"
+            [(ngModel)]="paymentMethod"
+            required>
+
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Card">Card</option>
+
+          </select>
+
+        </div>
+
+        <!-- TOTAL -->
+        <div class="form-group">
+
+          <label>Vehicle Amount (Before GST)</label>
+
+          <input
+            type="text"
+            [value]="'₹' + (totalAmount | number:'1.2-2')"
+            readonly
+            class="total-input">
+
+        </div>
+
+      </div>
+
+      <!-- VEHICLE INFORMATION -->
+      <div class="vehicle-info" *ngIf="selectedCar">
+
+        <div>
+          <span>Vehicle</span>
+          <strong>{{ selectedCar.brand }} {{ selectedCar.model }}</strong>
+        </div>
+
+        <div>
+          <span>Available Stock</span>
+          <strong>{{ selectedCar.stock_quantity }}</strong>
+        </div>
+
+        <div>
+          <span>Unit Price</span>
+          <strong>₹{{ unitPrice | number:'1.2-2' }}</strong>
+        </div>
+
+      </div>
+
+      <!-- FORM BUTTONS -->
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="clear-btn"
+          (click)="clearForm()">
+          Clear
+        </button>
+
+        <button
+          type="submit"
+          class="save-btn"
+          [disabled]="saving || !saleForm.valid">
+
+          <span *ngIf="!saving">✓ Save Sale</span>
+          <span *ngIf="saving">Saving...</span>
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  <!-- RECENT SALES -->
+  <div class="content-card history-card">
+
+    <div class="section-header">
+
+      <div>
+        <h2>RECENT SALES</h2>
+        <p>Vehicle sales transaction history</p>
+      </div>
+
+      <span class="record-count">
+        {{ sales.length }} Records
+      </span>
+
+    </div>
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Invoice No.</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Vehicle</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Total Amount</th>
+            <th>Payment Details</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let sale of sales">
+
+            <td class="invoice-number">
+              {{ sale.sale_number }}
+            </td>
+
+            <td>
+              {{ sale.sale_date | date:'dd MMM yyyy' }}
+            </td>
+
+            <td>
+              <strong class="customer-name">
+                {{ sale.customer_name }}
+              </strong>
+
+              <small>{{ sale.customer_phone }}</small>
+            </td>
+
+            <td>{{ sale.car_name }}</td>
+
+            <td>{{ sale.quantity }}</td>
+
+            <td>
+              ₹{{ sale.unit_price | number:'1.2-2' }}
+            </td>
+
+            <td class="amount">
+              ₹{{ sale.total_amount | number:'1.2-2' }}
+            </td>
+
+            <!-- CLICKABLE PAYMENT DETAILS -->
+            <td>
+
+              <button
+                type="button"
+                class="payment-badge"
+                (click)="openPaymentDetails(sale)"
+                title="Click to view and print invoice">
+
+                {{ sale.payment_method || 'N/A' }}
+                <span> · View Bill</span>
+
+              </button>
+
+            </td>
+
+          </tr>
+
+          <tr *ngIf="!loading && sales.length === 0">
+            <td colspan="8" class="empty-state">
+              No sales records found.
+            </td>
+          </tr>
+
+          <tr *ngIf="loading">
+            <td colspan="8" class="empty-state">
+              Loading sales records...
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- =====================================
+     GST TAX INVOICE MODAL
+===================================== -->
+
+<div class="invoice-overlay" *ngIf="selectedSale">
+
+  <div class="invoice-modal">
+
+    <!-- MODAL ACTIONS -->
+    <div class="invoice-toolbar no-print">
+
+      <div>
+        <h2>PAYMENT DETAILS</h2>
+        <p>Invoice preview and GST breakup</p>
+      </div>
+
+      <button
+        type="button"
+        class="close-invoice"
+        (click)="closeInvoice()">
+        ✕
+      </button>
+
+    </div>
+
+    <!-- PRINTABLE INVOICE -->
+    <div class="print-invoice" *ngIf="selectedSale as sale">
+
+      <!-- COMPANY HEADER -->
+      <div class="invoice-company">
+
+        <h1>SAI CAR SHOWROOM</h1>
+
+        <p>VEHICLE SALES AND SERVICE</p>
+
+        <div class="company-divider"></div>
+
+        <h2>GST TAX INVOICE</h2>
+
+      </div>
+
+      <!-- INVOICE INFORMATION -->
+      <div class="invoice-meta">
+
+        <div>
+          <span>Invoice Number</span>
+          <strong>{{ sale.sale_number }}</strong>
+        </div>
+
+        <div>
+          <span>Invoice Date</span>
+          <strong>{{ sale.sale_date | date:'dd MMMM yyyy' }}</strong>
+        </div>
+
+        <div>
+          <span>Payment Method</span>
+          <strong>{{ sale.payment_method || 'N/A' }}</strong>
+        </div>
+
+        <div>
+          <span>Payment Status</span>
+          <strong>
+            {{ (invoiceBreakup?.balanceAmount || 0) <= 0 ? 'PAID' : 'PARTIALLY PAID' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <!-- CUSTOMER INFORMATION -->
+      <div class="invoice-customer">
+
+        <h3>CUSTOMER DETAILS</h3>
+
+        <p>
+          <strong>Name:</strong>
+          {{ sale.customer_name }}
+        </p>
+
+        <p>
+          <strong>Phone:</strong>
+          {{ sale.customer_phone }}
+        </p>
+
+      </div>
+
+      <!-- VEHICLE DETAILS -->
+      <h3 class="invoice-section-title">VEHICLE DETAILS</h3>
+
+      <table class="invoice-table">
+
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Taxable Amount</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <td>{{ sale.car_name }}</td>
+            <td>{{ sale.quantity }}</td>
+            <td>
+              ₹{{ sale.unit_price | number:'1.2-2' }}
+            </td>
+            <td>
+              ₹{{ invoiceBreakup?.taxableAmount | number:'1.2-2' }}
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+
+      <!-- GST BREAKUP -->
+      <h3 class="invoice-section-title">GST TAX BREAKUP</h3>
+
+      <table class="invoice-table gst-table">
+
+        <tbody>
+
+          <tr>
+            <td>Taxable Amount</td>
+            <td>
+              ₹{{ invoiceBreakup?.taxableAmount | number:'1.2-2' }}
+            </td>
+          </tr>
+
+          <tr>
+            <td>GST Rate</td>
+            <td>{{ invoiceBreakup?.gstPercentage }}%</td>
+          </tr>
+
+          <tr>
+            <td>CGST ({{ (invoiceBreakup?.gstPercentage || 18) / 2 }}%)</td>
+            <td>
+              ₹{{ invoiceBreakup?.cgst | number:'1.2-2' }}
+            </td>
+          </tr>
+
+          <tr>
+            <td>SGST ({{ (invoiceBreakup?.gstPercentage || 18) / 2 }}%)</td>
+            <td>
+              ₹{{ invoiceBreakup?.sgst | number:'1.2-2' }}
+            </td>
+          </tr>
+
+          <tr class="gst-total">
+            <td>Total GST</td>
+            <td>
+              ₹{{ invoiceBreakup?.gstAmount | number:'1.2-2' }}
+            </td>
+          </tr>
+
+          <tr class="grand-total">
+            <td>GRAND TOTAL</td>
+            <td>
+              ₹{{ invoiceBreakup?.grandTotal | number:'1.2-2' }}
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+      <!-- PAYMENT BREAKUP -->
+      <h3 class="invoice-section-title">PAYMENT DETAILS</h3>
+
+      <table class="invoice-table payment-table">
+
+        <tbody>
+
+          <tr>
+            <td>Payment Method</td>
+            <td>{{ sale.payment_method || 'N/A' }}</td>
+          </tr>
+
+          <tr>
+            <td>Invoice Amount</td>
+            <td>
+              ₹{{ invoiceBreakup?.grandTotal | number:'1.2-2' }}
+            </td>
+          </tr>
+
+          <tr>
+            <td>Amount Paid</td>
+            <td>
+              ₹{{ invoiceBreakup?.paidAmount | number:'1.2-2' }}
+            </td>
+          </tr>
+
+          <tr class="balance-row">
+            <td>Balance Due</td>
+            <td>
+              ₹{{ invoiceBreakup?.balanceAmount | number:'1.2-2' }}
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+      <!-- FOOTER -->
+      <div class="invoice-footer">
+
+        <p>Thank you for choosing SAI CAR SHOWROOM!</p>
+
+        <div class="signature-area">
+          <span>Customer Signature</span>
+          <span>Authorized Signature</span>
+        </div>
+
+        <p class="computer-note">
+          This is a computer-generated invoice.
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="invoice-actions no-print">
+
+      <button
+        type="button"
+        class="invoice-close-btn"
+        (click)="closeInvoice()">
+        Close
+      </button>
+
+      <button
+        type="button"
+        class="invoice-print-btn"
+        (click)="printInvoice()">
+        🖨 Print Bill
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
