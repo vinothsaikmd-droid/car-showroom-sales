@@ -286,8 +286,9 @@ class ServiceBill(db.Model):
     )
 
     gst_percentage = db.Column(
-        db.Numeric(5, 2), nullable=False, default=0
-    )
+    db.Numeric(5, 2), nullable=False, default=18
+)
+    
 
     gst_amount = db.Column(
         db.Numeric(12, 2), nullable=False, default=0

@@ -75,7 +75,7 @@ def create_service_bill(job_id):
 
     try:
         gst_percentage = Decimal(
-            str(data.get("gst_percentage", "0"))
+            str(data.get("gst_percentage", "18"))
         )
         paid_amount = money(data.get("paid_amount", "0"))
 

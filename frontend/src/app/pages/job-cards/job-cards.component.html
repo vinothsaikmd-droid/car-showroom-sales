@@ -1,0 +1,247 @@
+
+<div class="job-cards-page">
+
+    <div class="page-header">
+      <div>
+        <h1>JOB CARDS MANAGEMENT</h1>
+        <p>Manage vehicle inspections, repair work and service progress.</p>
+      </div>
+      <button type="button" class="refresh-btn" (click)="refreshData()">
+        ↻ Refresh
+      </button>
+    </div>
+  
+    <div class="message success-message" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+  
+    <div class="message error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+  
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-icon">📋</div>
+        <div>
+          <p>Total Job Cards</p>
+          <h2>{{ jobCards.length }}</h2>
+        </div>
+      </div>
+  
+      <div class="summary-card">
+        <div class="summary-icon">⏳</div>
+        <div>
+          <p>Pending</p>
+          <h2>{{ totalPending }}</h2>
+        </div>
+      </div>
+  
+      <div class="summary-card">
+        <div class="summary-icon">🔧</div>
+        <div>
+          <p>In Progress</p>
+          <h2>{{ totalInProgress }}</h2>
+        </div>
+      </div>
+  
+      <div class="summary-card">
+        <div class="summary-icon">✓</div>
+        <div>
+          <p>Completed</p>
+          <h2>{{ totalCompleted }}</h2>
+        </div>
+      </div>
+    </div>
+  
+    <!-- AVAILABLE SERVICE BOOKINGS -->
+    <section class="content-card">
+      <div class="section-header">
+        <div>
+          <h2>Available Service Bookings</h2>
+          <p>Create a Job Card from an existing service booking.</p>
+        </div>
+      </div>
+  
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Vehicle Registration</th>
+              <th>Vehicle</th>
+              <th>Service Type</th>
+              <th>Service Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+  
+          <tbody>
+            <tr *ngFor="let booking of bookings">
+              <td>#{{ booking.id }}</td>
+              <td><strong>{{ booking.vehicle_registration }}</strong></td>
+              <td>{{ booking.vehicle_brand }} {{ booking.vehicle_model }}</td>
+              <td>{{ booking.service_type }}</td>
+              <td>{{ formatDate(booking.service_date) }}</td>
+              <td>
+                <span class="booking-status">{{ booking.status }}</span>
+              </td>
+              <td>
+                <button
+                  *ngIf="!hasJobCard(booking.id)"
+                  type="button"
+                  class="create-btn"
+                  [disabled]="saving"
+                  (click)="createJobCard(booking.id)">
+                  + Create Job Card
+                </button>
+  
+                <span *ngIf="hasJobCard(booking.id)" class="created-label">
+                  ✓ Created
+                </span>
+              </td>
+            </tr>
+  
+            <tr *ngIf="!bookings.length">
+              <td colspan="7" class="empty-state">
+                No service bookings found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  
+    <!-- EDIT JOB CARD -->
+    <section class="content-card edit-card" *ngIf="selectedJob">
+      <div class="section-header">
+        <div>
+          <h2>Edit Job Card</h2>
+          <p>{{ selectedJob.job_card_number }}</p>
+        </div>
+      </div>
+  
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Job Card Number</label>
+          <input
+            type="text"
+            [value]="selectedJob.job_card_number"
+            readonly>
+        </div>
+  
+        <div class="form-group">
+          <label>Assigned Mechanic</label>
+          <input
+            type="text"
+            [(ngModel)]="selectedJob.assigned_mechanic"
+            placeholder="Enter mechanic name">
+        </div>
+  
+        <div class="form-group full-width">
+          <label>Inspection Notes</label>
+          <textarea
+            rows="3"
+            [(ngModel)]="selectedJob.inspection_notes"
+            placeholder="Enter vehicle inspection notes"></textarea>
+        </div>
+  
+        <div class="form-group full-width">
+          <label>Work Performed</label>
+          <textarea
+            rows="3"
+            [(ngModel)]="selectedJob.work_performed"
+            placeholder="Enter repair and service work performed"></textarea>
+        </div>
+  
+        <div class="form-group">
+          <label>Job Card Status</label>
+          <select [(ngModel)]="selectedJob.status">
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+      </div>
+  
+      <div class="form-actions">
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+  
+        <button
+          type="button"
+          class="save-btn"
+          [disabled]="saving"
+          (click)="updateJobCard()">
+          {{ saving ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </section>
+  
+    <!-- JOB CARDS REGISTER -->
+    <section class="content-card">
+      <div class="section-header">
+        <div>
+          <h2>Job Cards Register</h2>
+          <p>View and manage all created Job Cards.</p>
+        </div>
+      </div>
+  
+      <div *ngIf="loading" class="loading-state">
+        Loading Job Cards...
+      </div>
+  
+      <div class="table-container" *ngIf="!loading">
+        <table>
+          <thead>
+            <tr>
+              <th>Job Card No.</th>
+              <th>Booking ID</th>
+              <th>Customer</th>
+              <th>Vehicle Registration</th>
+              <th>Vehicle</th>
+              <th>Mechanic</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+  
+          <tbody>
+            <tr *ngFor="let job of jobCards">
+              <td><strong>{{ job.job_card_number }}</strong></td>
+              <td>#{{ job.booking_id }}</td>
+              <td>{{ job.customer_name || '-' }}</td>
+              <td>{{ job.vehicle_registration }}</td>
+              <td>{{ job.vehicle_brand }} {{ job.vehicle_model }}</td>
+              <td>{{ job.assigned_mechanic || 'Not assigned' }}</td>
+              <td>
+                <span [ngClass]="getStatusClass(job.status)">
+                  {{ job.status }}
+                </span>
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="edit-btn"
+                  (click)="editJobCard(job)">
+                  Edit
+                </button>
+              </td>
+            </tr>
+  
+            <tr *ngIf="!jobCards.length">
+              <td colspan="8" class="empty-state">
+                No Job Cards created yet. Create one from an available booking above.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  
+  </div>
+  

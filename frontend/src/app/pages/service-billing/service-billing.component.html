@@ -1,0 +1,442 @@
+
+<div class="billing-page">
+
+    <div class="page-header">
+      <div>
+        <h1>🧾 SERVICE BILLING</h1>
+        <p>Manage service invoices, GST and customer payments</p>
+      </div>
+  
+      <button class="refresh-btn" type="button" (click)="loadBills(); loadJobCards()">
+        ↻ Refresh
+      </button>
+    </div>
+  
+    <div class="message success" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+  
+    <div class="message error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+  
+    <!-- SUMMARY -->
+  
+    <div class="summary-grid">
+  
+      <div class="summary-card">
+        <div class="summary-icon">📄</div>
+        <div>
+          <h3>Total Bills</h3>
+          <h2>{{ bills.length }}</h2>
+        </div>
+      </div>
+  
+      <div class="summary-card">
+        <div class="summary-icon">₹</div>
+        <div>
+          <h3>Total Billing</h3>
+          <h2>₹{{ formatAmount(getTotalBilling()) }}</h2>
+        </div>
+      </div>
+  
+      <div class="summary-card">
+        <div class="summary-icon">💰</div>
+        <div>
+          <h3>Collected</h3>
+          <h2>₹{{ formatAmount(getTotalPaid()) }}</h2>
+        </div>
+      </div>
+  
+      <div class="summary-card">
+        <div class="summary-icon">⏳</div>
+        <div>
+          <h3>Outstanding</h3>
+          <h2>₹{{ formatAmount(getTotalBalance()) }}</h2>
+        </div>
+      </div>
+  
+    </div>
+  
+    <!-- CREATE SERVICE BILL -->
+  
+    <div class="billing-card">
+  
+      <div class="section-heading">
+        <h2>Create Service Bill</h2>
+        <span class="gst-badge">GST 18%</span>
+      </div>
+  
+      <div class="billing-form">
+  
+        <div class="form-group">
+          <label>Select Job Card</label>
+  
+          <select
+            name="jobCardId"
+            [(ngModel)]="jobCardId"
+            (ngModelChange)="onJobCardChange()">
+  
+            <option [ngValue]="null">-- Select Job Card --</option>
+  
+            <option
+              *ngFor="let job of jobCards"
+              [ngValue]="job.id">
+  
+              {{ job.job_card_number }} -
+              {{ job.customer_name }} -
+              {{ job.vehicle_registration }}
+  
+            </option>
+  
+          </select>
+        </div>
+  
+        <div class="form-group">
+          <label>GST Percentage</label>
+          <input type="text" value="18%" disabled>
+        </div>
+  
+        <div class="form-group">
+          <label>Initial Paid Amount (₹)</label>
+  
+          <input
+            type="number"
+            name="initialPaidAmount"
+            [(ngModel)]="initialPaidAmount"
+            min="0"
+            step="0.01"
+            placeholder="Enter paid amount">
+        </div>
+  
+        <div class="form-group">
+          <label>Payment Method</label>
+  
+          <select
+            name="newBillPaymentMethod"
+            [(ngModel)]="newBillPaymentMethod">
+  
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Card">Card</option>
+  
+          </select>
+        </div>
+  
+      </div>
+  
+      <!-- JOB CARD DETAILS -->
+  
+      <div *ngIf="jobCardId" class="billing-card">
+  
+        <div class="section-heading">
+          <h2>Labour & Spare Parts</h2>
+        </div>
+  
+        <!-- ADD ITEM -->
+  
+        <div class="billing-form">
+  
+          <div class="form-group">
+            <label>Item Type</label>
+  
+            <select
+              name="itemType"
+              [(ngModel)]="itemForm.item_type">
+  
+              <option value="Labour">Labour</option>
+              <option value="Spare Part">Spare Part</option>
+  
+            </select>
+          </div>
+  
+          <div class="form-group">
+            <label>Description</label>
+  
+            <input
+              type="text"
+              name="description"
+              [(ngModel)]="itemForm.description"
+              placeholder="Enter labour or spare part">
+          </div>
+  
+          <div class="form-group">
+            <label>Quantity</label>
+  
+            <input
+              type="number"
+              name="quantity"
+              [(ngModel)]="itemForm.quantity"
+              min="0.01"
+              step="0.01">
+          </div>
+  
+          <div class="form-group">
+            <label>Unit Price (₹)</label>
+  
+            <input
+              type="number"
+              name="unitPrice"
+              [(ngModel)]="itemForm.unit_price"
+              min="0"
+              step="0.01">
+          </div>
+  
+          <div class="form-actions">
+            <button
+              type="button"
+              class="primary-btn"
+              (click)="addServiceItem()"
+              [disabled]="itemSaving">
+  
+              {{ itemSaving ? 'Adding...' : '+ Add Item' }}
+  
+            </button>
+          </div>
+  
+        </div>
+  
+        <!-- ITEM TABLE -->
+  
+        <div class="table-container">
+  
+          <table>
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Amount</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+  
+            <tbody>
+  
+              <tr *ngFor="let item of serviceItems">
+  
+                <td>{{ item.item_type }}</td>
+                <td>{{ item.description }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ formatAmount(item.unit_price) }}</td>
+                <td>₹{{ formatAmount(item.line_total) }}</td>
+  
+                <td>
+                  <button
+                    type="button"
+                    class="cancel-btn"
+                    (click)="deleteServiceItem(item)">
+                    Delete
+                  </button>
+                </td>
+  
+              </tr>
+  
+              <tr *ngIf="serviceItems.length === 0">
+                <td colspan="6" class="empty-message">
+                  No Labour or Spare Parts added yet.
+                </td>
+              </tr>
+  
+            </tbody>
+          </table>
+  
+        </div>
+  
+        <!-- GST CALCULATION -->
+  
+        <div class="invoice-summary">
+  
+          <div>
+            <span>Taxable Subtotal</span>
+            <strong>₹{{ formatAmount(getSubtotal()) }}</strong>
+          </div>
+  
+          <div>
+            <span>GST (18%)</span>
+            <strong>₹{{ formatAmount(getGSTAmount()) }}</strong>
+          </div>
+  
+          <div class="grand-total">
+            <span>Grand Total</span>
+            <strong>₹{{ formatAmount(getGrandTotal()) }}</strong>
+          </div>
+  
+        </div>
+  
+        <p class="gst-note">
+          GST is calculated separately at 18% on the service subtotal.
+        </p>
+  
+        <div class="form-actions">
+          <button
+            type="button"
+            class="primary-btn"
+            (click)="createBill()"
+            [disabled]="saving || serviceItems.length === 0">
+  
+            {{ saving ? 'Generating...' : 'Generate Service Bill' }}
+  
+          </button>
+        </div>
+  
+      </div>
+  
+    </div>
+  
+    <!-- PAYMENT COLLECTION -->
+  
+    <div class="billing-card payment-card" *ngIf="selectedBillId">
+  
+      <div class="section-heading">
+        <h2>Collect Customer Payment</h2>
+  
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="cancelPayment()">
+          ✕ Close
+        </button>
+      </div>
+  
+      <form (ngSubmit)="collectPayment()" class="billing-form">
+  
+        <div class="form-group">
+          <label>Bill ID</label>
+          <input type="number" [value]="selectedBillId" disabled>
+        </div>
+  
+        <div class="form-group">
+          <label>Payment Amount (₹)</label>
+  
+          <input
+            type="number"
+            name="paymentAmount"
+            [(ngModel)]="paymentAmount"
+            min="0.01"
+            step="0.01"
+            required>
+        </div>
+  
+        <div class="form-group">
+          <label>Payment Method</label>
+  
+          <select
+            name="paymentMethod"
+            [(ngModel)]="paymentMethod">
+  
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Card">Card</option>
+  
+          </select>
+        </div>
+  
+        <div class="form-actions">
+          <button
+            type="submit"
+            class="primary-btn"
+            [disabled]="processingPayment">
+  
+            {{ processingPayment ? 'Processing...' : 'Collect Payment' }}
+  
+          </button>
+        </div>
+  
+      </form>
+  
+    </div>
+  
+    <!-- RECENT BILLS -->
+  
+    <div class="billing-card">
+  
+      <div class="section-heading">
+        <h2>Recent Service Bills</h2>
+        <span class="record-count">{{ bills.length }} Records</span>
+      </div>
+  
+      <div *ngIf="loading" class="loading">
+        Loading service bills...
+      </div>
+  
+      <div class="table-container" *ngIf="!loading">
+  
+        <table>
+  
+          <thead>
+            <tr>
+              <th>Invoice No.</th>
+              <th>Bill Date</th>
+              <th>Job Card</th>
+              <th>Subtotal</th>
+              <th>GST %</th>
+              <th>GST Amount</th>
+              <th>Grand Total</th>
+              <th>Paid</th>
+              <th>Balance</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+  
+          <tbody>
+  
+            <tr *ngFor="let bill of bills">
+  
+              <td class="invoice-number">{{ bill.bill_number }}</td>
+              <td>{{ formatDate(bill.created_at) }}</td>
+              <td>#{{ bill.job_card_id }}</td>
+              <td>₹{{ formatAmount(bill.subtotal) }}</td>
+              <td>{{ bill.gst_percentage }}%</td>
+              <td class="gst-amount">₹{{ formatAmount(bill.gst_amount) }}</td>
+              <td class="grand-total">₹{{ formatAmount(bill.total_amount) }}</td>
+              <td>₹{{ formatAmount(bill.paid_amount) }}</td>
+              <td class="balance">₹{{ formatAmount(bill.balance_amount) }}</td>
+  
+              <td>
+                <span
+                  class="status-badge"
+                  [ngClass]="getPaymentStatusClass(bill.payment_status)">
+                  {{ bill.payment_status }}
+                </span>
+              </td>
+  
+              <td class="action-buttons">
+  
+                <button
+                  type="button"
+                  class="print-btn"
+                  (click)="printBill(bill)">
+                  🖨 Print
+                </button>
+  
+                <button
+                  type="button"
+                  class="pay-btn"
+                  *ngIf="bill.balance_amount > 0"
+                  (click)="selectBillForPayment(bill)">
+                  ₹ Pay
+                </button>
+  
+              </td>
+  
+            </tr>
+  
+            <tr *ngIf="bills.length === 0">
+              <td colspan="11" class="empty-message">
+                No service bills available.
+              </td>
+            </tr>
+  
+          </tbody>
+  
+        </table>
+  
+      </div>
+  
+    </div>
+  
+  </div>
+  

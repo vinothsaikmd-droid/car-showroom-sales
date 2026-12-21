@@ -27,6 +27,7 @@ from routes.service_billing_routes import service_billing_bp
 from routes.service_product_routes import service_product_bp
 
 
+
 def create_app():
 
     app = Flask(__name__)

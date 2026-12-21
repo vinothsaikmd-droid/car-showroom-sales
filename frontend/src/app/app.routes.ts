@@ -1,4 +1,3 @@
-
 import { Routes } from '@angular/router';
 
 import { LoginComponent } from './pages/login/login.component';
@@ -8,6 +7,8 @@ import { CustomerManagementComponent } from './pages/customer-management/custome
 import { SalesComponent } from './pages/sales/sales.component';
 import { ServiceBookingComponent } from './pages/service-booking/service-booking.component';
 import { ServiceProductsComponent } from './pages/service-products/service-products.component';
+import { ServiceBillingComponent } from './pages/service-billing/service-billing.component';
+import { JobCardsComponent } from './pages/job-cards/job-cards.component';
 
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 import { HomeComponent } from './pages/home/home.component';
@@ -16,20 +17,17 @@ import { authGuard } from './services/auth.guard';
 
 export const routes: Routes = [
 
-  // First page
   {
     path: '',
     redirectTo: 'login',
     pathMatch: 'full'
   },
 
-  // Login
   {
     path: 'login',
     component: LoginComponent
   },
 
-  // Protected application
   {
     path: '',
     component: MainLayoutComponent,
@@ -42,12 +40,13 @@ export const routes: Routes = [
       { path: 'customers', component: CustomerManagementComponent },
       { path: 'sales', component: SalesComponent },
       { path: 'service-booking', component: ServiceBookingComponent },
-      { path: 'service-products', component: ServiceProductsComponent }
+      { path: 'service-products', component: ServiceProductsComponent },
+      { path: 'service-billing', component: ServiceBillingComponent },
+      { path: 'job-cards', component: JobCardsComponent }
 
     ]
   },
 
-  // Unknown page
   {
     path: '**',
     redirectTo: 'login'

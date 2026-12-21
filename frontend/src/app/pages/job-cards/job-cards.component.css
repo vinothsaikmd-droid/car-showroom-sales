@@ -1,0 +1,425 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* MAIN PAGE */
+
+.job-cards-page {
+  min-height: 100vh;
+  padding: 25px;
+  background: #f4f6fa;
+  color: #26344a;
+  font-family: Arial, sans-serif;
+}
+
+/* PAGE HEADER */
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.page-header h1 {
+  margin: 0;
+  color: #142542;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.page-header p {
+  margin: 8px 0 0;
+  color: #788397;
+  font-size: 13px;
+}
+
+/* BUTTON COMMON STYLE */
+
+.refresh-btn,
+.create-btn,
+.save-btn,
+.edit-btn,
+.cancel-btn {
+  border: none;
+  border-radius: 6px;
+  padding: 10px 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+/* REFRESH BUTTON */
+
+.refresh-btn {
+  background: #142542;
+  color: #e9bd55;
+}
+
+.refresh-btn:hover {
+  background: #263c60;
+}
+
+/* SUCCESS AND ERROR MESSAGES */
+
+.message {
+  padding: 12px 15px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  font-size: 13px;
+}
+
+.success-message {
+  background: #e5f6eb;
+  color: #16743b;
+  border: 1px solid #b9e5c8;
+}
+
+.error-message {
+  background: #fff0f0;
+  color: #b42318;
+  border: 1px solid #f1c5c5;
+}
+
+/* SUMMARY CARDS */
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 25px;
+}
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e7eaf0;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(20, 37, 66, 0.05);
+}
+
+.summary-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #fff4d8;
+  color: #a77712;
+  font-size: 23px;
+}
+
+.summary-card p {
+  margin: 0 0 7px;
+  color: #7b8799;
+  font-size: 12px;
+}
+
+.summary-card h2 {
+  margin: 0;
+  color: #142542;
+  font-size: 25px;
+}
+
+/* CONTENT CARDS */
+
+.content-card {
+  padding: 22px;
+  margin-bottom: 25px;
+  background: #ffffff;
+  border: 1px solid #e7eaf0;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(20, 37, 66, 0.04);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.section-header h2 {
+  margin: 0;
+  color: #142542;
+  font-size: 18px;
+}
+
+.section-header p {
+  margin: 6px 0 0;
+  color: #8490a1;
+  font-size: 12px;
+}
+
+/* TABLE */
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+}
+
+thead {
+  background: #142542;
+  color: #ffffff;
+}
+
+th {
+  padding: 14px 12px;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #edf0f4;
+  color: #435168;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+tbody tr:hover {
+  background: #fafbfd;
+}
+
+td strong {
+  color: #142542;
+}
+
+/* BOOKING STATUS */
+
+.booking-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #e5f0ff;
+  color: #235b9d;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+/* CREATE JOB CARD BUTTON */
+
+.create-btn {
+  background: #d5a63c;
+  color: #142542;
+  white-space: nowrap;
+}
+
+.create-btn:hover {
+  background: #bd8c20;
+}
+
+.create-btn:disabled,
+.save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.created-label {
+  color: #168044;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+/* EDIT BUTTON */
+
+.edit-btn {
+  background: #e9eef7;
+  color: #142542;
+}
+
+.edit-btn:hover {
+  background: #d9e3f3;
+}
+
+/* JOB CARD STATUS BADGES */
+
+.status-pending,
+.status-progress,
+.status-completed {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.status-pending {
+  background: #fff1d5;
+  color: #99620a;
+}
+
+.status-progress {
+  background: #e5f0ff;
+  color: #205a9d;
+}
+
+.status-completed {
+  background: #e4f6e9;
+  color: #16743b;
+}
+
+/* EDIT JOB CARD FORM */
+
+.edit-card {
+  border-top: 4px solid #d5a63c;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  color: #34435a;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dce2eb;
+  border-radius: 6px;
+  outline: none;
+  background: #ffffff;
+  color: #26344a;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: #c69a34;
+  box-shadow: 0 0 0 2px rgba(213, 166, 60, 0.12);
+}
+
+.form-group input[readonly] {
+  background: #f2f4f7;
+}
+
+.form-group textarea {
+  resize: vertical;
+}
+
+/* FORM ACTIONS */
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.cancel-btn {
+  background: #e9edf3;
+  color: #34435a;
+}
+
+.cancel-btn:hover {
+  background: #dce2eb;
+}
+
+.save-btn {
+  background: #142542;
+  color: #e9bd55;
+}
+
+.save-btn:hover {
+  background: #263c60;
+}
+
+/* EMPTY AND LOADING STATES */
+
+.empty-state,
+.loading-state {
+  padding: 30px;
+  text-align: center;
+  color: #8490a1;
+  font-size: 13px;
+}
+
+.loading-state {
+  background: #fafbfd;
+  border-radius: 6px;
+}
+
+/* TABLE RESPONSIVENESS */
+
+@media (max-width: 1000px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 650px) {
+  .job-cards-page {
+    padding: 15px;
+  }
+
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .content-card {
+    padding: 15px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group.full-width {
+    grid-column: auto;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+}
