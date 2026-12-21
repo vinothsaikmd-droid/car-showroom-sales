@@ -1,13 +1,16 @@
 
 <div class="app-layout">
 
+  <!-- LEFT SIDEBAR -->
+
   <aside class="sidebar">
 
     <div class="brand">
       <div class="brand-icon">S</div>
       <div>
-        <h2>SAI CARS SHOWROOM CHENNAI</h2>
-              </div>
+        <h2>SAI CARS</h2>
+        <p>SHOWROOM</p>
+      </div>
     </div>
 
     <div class="menu-title">MAIN MENU</div>
@@ -54,40 +57,54 @@
         <span>▣</span> Job Cards
       </a>
 
-      <div class="disabled-link">
-      
-          </div>
-
     </nav>
-
-    <div class="sidebar-bottom">
-
-      <div class="user-info">
-        <div class="user-icon">A</div>
-        <div>
-          <strong>{{ username }}</strong>
-          <small>Administrator</small>
-        </div>
-      </div>
-
-      <button class="logout-btn" (click)="logout()">
-        ↪ Logout
-      </button>
-
-    </div>
 
   </aside>
 
+  <!-- MAIN AREA -->
+
   <main class="main-area">
 
+    <!-- TOP HEADER -->
+
     <header class="topbar">
-      <div>
+
+      <div class="topbar-title">
         <h3>SAI CARS SHOWROOM CHENNAI</h3>
         <p>Sales Management System</p>
       </div>
 
-      <div class="admin-label">ADMIN</div>
+      <!-- ADMIN PROFILE - TOP RIGHT -->
+
+      <div class="admin-profile">
+
+        <div class="admin-user">
+
+          <div class="user-icon">
+            {{ username ? username.charAt(0).toUpperCase() : 'A' }}
+          </div>
+
+          <div class="user-details">
+            <strong>{{ username }}</strong>
+            <small>Administrator</small>
+          </div>
+
+        </div>
+
+        <button
+          type="button"
+          class="logout-btn"
+          (click)="logout()">
+
+          ↪ Logout
+
+        </button>
+
+      </div>
+
     </header>
+
+    <!-- PAGE CONTENT -->
 
     <section class="page-content">
       <router-outlet></router-outlet>

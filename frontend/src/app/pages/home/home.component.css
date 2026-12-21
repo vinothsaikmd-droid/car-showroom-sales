@@ -1,5 +1,15 @@
 
-.home-container {
+ 
+  login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    background: linear-gradient(135deg, #e60ec9, #294d3e, #10291f);
+    font-family: Arial, sans-serif;
+  }
+  home-container {
     max-width: 1400px;
     margin: auto;
   }
@@ -15,7 +25,7 @@
     justify-content: space-between;
     box-shadow: 0 2px 25px #ee0ad020;
   }
-  
+ 
   .welcome-tag {
     color: #1d11cc;
     font-size: 25px;
