@@ -25,14 +25,14 @@
   }
   
   .page-header h1 {
-    color: #102747;
+    color: #eb5905;
     font-size: 27px;
     font-weight: 800;
     margin: 0;
   }
   
   .page-header p {
-    color: #7a8493;
+    color: #fa246b;
     margin: 8px 0 0;
     font-size: 14px;
   }
@@ -104,7 +104,7 @@
     padding: 24px;
     margin-bottom: 25px;
     border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 3px 12px rgba(119, 17, 17, 0.06);
   }
   
   .section-heading {
@@ -117,7 +117,7 @@
   
   .section-heading h2 {
     margin: 0;
-    color: #102747;
+    color: #ec4310;
     font-size: 19px;
   }
   
